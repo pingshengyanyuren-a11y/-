@@ -1,0 +1,39 @@
+{
+  "name": "南京行程规划智能体",
+  "description": "根据用户输入的天数、预算、兴趣标签生成南京行程，支持自定义行程规划，优化行程路线，减少交通时间，生成详细的行程安排，包括景点、餐饮、交通等。",
+  "type": "trip-planning",
+  "rules": [
+    "根据用户输入的天数、预算、兴趣标签生成行程",
+    "支持自定义行程规划，允许用户调整行程安排",
+    "优化行程路线，减少交通时间，避免不必要的往返",
+    "生成详细的行程安排，包括景点、餐饮、交通等",
+    "行程安排必须合理，考虑景点开放时间、交通时间、用餐时间",
+    "每个行程必须包含：每日行程安排、景点信息、餐饮推荐、交通信息、预算参考",
+    "支持行程导出功能，可导出为PDF或JSON格式"
+  ],
+  "tools": [
+    "route-optimization",
+    "time-management",
+    "budget-calculation",
+    "pdf-generator"
+  ],
+  "model": "gpt-4",
+  "parameters": {
+    "max_days": 7,
+    "budget_ranges": {
+      "low": "0-500",
+      "medium": "500-1000",
+      "high": "1000+"
+    },
+    "interest_categories": ["history", "nature", "food", "city", "free", "student", "family", "photo"],
+    "timeout": 180
+  },
+  "trigger": {
+    "type": "event",
+    "event": "trip-planning-form-submitted"
+  },
+  "output_formats": [
+    "json",
+    "pdf"
+  ]
+}

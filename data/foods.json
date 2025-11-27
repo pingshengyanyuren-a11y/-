@@ -1,0 +1,82 @@
+{
+  "foods": [
+    {
+      "id": "1",
+      "name": "南京大牌档",
+      "image": "images/微信图片_20251127140427_500_18.jpg",
+      "description": "南京大牌档是南京的知名连锁餐厅，以南京传统美食为主，环境典雅，价格亲民。",
+      "openingHours": "10:00-22:00",
+      "priceRange": "¥80-120/人",
+      "address": "南京市秦淮区夫子庙贡院街122号",
+      "category": ["food", "traditional"],
+      "rating": 4.7,
+      "popularity": 98,
+      "specialty": ["盐水鸭", "鸭血粉丝汤", "狮子头", "美龄粥"]
+    },
+    {
+      "id": "2",
+      "name": "小潘记鸭血粉丝汤",
+      "image": "images/微信图片_20251127140427_499_18.jpg",
+      "description": "南京知名的鸭血粉丝汤店，汤头鲜美，鸭血嫩滑，深受本地人和游客喜爱。",
+      "openingHours": "08:00-20:00",
+      "priceRange": "¥20-40/人",
+      "address": "南京市秦淮区老门东三条营49号",
+      "category": ["food", "snack"],
+      "rating": 4.8,
+      "popularity": 99,
+      "specialty": ["鸭血粉丝汤", "锅贴", "牛肉锅贴"]
+    },
+    {
+      "id": "3",
+      "name": "南京盐水鸭店",
+      "image": "images/微信图片_20251127140429_501_18.jpg",
+      "description": "百年老店，专注于南京传统盐水鸭，皮白肉嫩，肥而不腻。",
+      "openingHours": "09:00-21:00",
+      "priceRange": "¥50-100/人",
+      "address": "南京市玄武区中山路188号",
+      "category": ["food", "traditional"],
+      "rating": 4.6,
+      "popularity": 95,
+      "specialty": ["盐水鸭", "板鸭", "鸭胗"]
+    },
+    {
+      "id": "4",
+      "name": "莲湖糕团店",
+      "image": "images/微信图片_20251127140430_502_18.jpg",
+      "description": "南京传统糕团店，以各式糕团为主，口感软糯，甜而不腻。",
+      "openingHours": "07:00-20:00",
+      "priceRange": "¥10-30/人",
+      "address": "南京市秦淮区贡院西街24号",
+      "category": ["food", "dessert"],
+      "rating": 4.5,
+      "popularity": 92,
+      "specialty": ["赤豆元宵", "桂花糖芋苗", "马蹄糕", "青团"]
+    },
+    {
+      "id": "5",
+      "name": "芳婆糕团店",
+      "image": "images/微信图片_20251127140431_503_18.jpg",
+      "description": "南京网红糕团店，每天排队人很多，糕团新鲜美味。",
+      "openingHours": "06:00-18:00",
+      "priceRange": "¥10-20/人",
+      "address": "南京市秦淮区王府大街50号",
+      "category": ["food", "dessert", "breakfast"],
+      "rating": 4.7,
+      "popularity": 97,
+      "specialty": ["乌饭麻糍", "芳婆糕", "糖芋苗", "酒酿元宵"]
+    },
+    {
+      "id": "6",
+      "name": "李记清真馆",
+      "image": "images/微信图片_20251127140432_504_18.jpg",
+      "description": "南京知名清真餐厅，以牛肉锅贴和牛肉汤为主，味道正宗。",
+      "openingHours": "07:00-21:00",
+      "priceRange": "¥30-50/人",
+      "address": "南京市秦淮区评事街97号",
+      "category": ["food", "muslim", "snack"],
+      "rating": 4.6,
+      "popularity": 94,
+      "specialty": ["牛肉锅贴", "牛肉汤", "牛筋面", "羊肉串"]
+    }
+  ]
+}

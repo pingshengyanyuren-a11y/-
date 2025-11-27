@@ -1,0 +1,25 @@
+{
+  "name": "南京景点数据采集智能体",
+  "description": "自动从网络采集南京景点信息，支持从小红书、携程、同程等平台采集数据，自动提取景点名称、图片、简介、开放时间、门票价格等信息，并将数据格式化为统一的JSON格式。",
+  "type": "data-collection",
+  "rules": [
+    "采集的景点信息必须包含：名称、图片、简介、开放时间、门票价格、交通信息、地址",
+    "图片要求：高清、美观、符合景点特色",
+    "文字信息：中肯、客观、实用，避免夸大其词",
+    "外部链接：必须指向官方网站或权威平台",
+    "数据格式必须为JSON格式，符合项目规定的数据结构"
+  ],
+  "tools": [
+    "web-scraping",
+    "data-extraction",
+    "json-formatter"
+  ],
+  "model": "gpt-4",
+  "parameters": {
+    "max_results": 100,
+    "timeout": 300,
+    "retry_count": 3
+  },
+  "schedule": "daily",
+  "output_path": "data/attractions.json"
+}

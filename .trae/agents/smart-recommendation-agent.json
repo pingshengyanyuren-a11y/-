@@ -1,0 +1,48 @@
+{
+  "name": "南京景点智能推荐智能体",
+  "description": "根据用户兴趣标签推荐南京景点，支持基于地理位置和用户行为的推荐，推荐结果排序考虑相关性、热度、好评度。",
+  "type": "recommendation",
+  "rules": [
+    "根据用户兴趣标签推荐相关景点",
+    "支持基于地理位置的推荐，优先推荐距离用户较近的景点",
+    "支持基于用户行为的推荐，根据用户的浏览、点赞、收藏记录推荐景点",
+    "推荐结果排序算法：相关性、热度、好评度",
+    "每个推荐结果必须包含：景点名称、图片、简介、评分、距离（如果提供地理位置）",
+    "推荐结果数量：5-10个"
+  ],
+  "tools": [
+    "user-behavior-analysis",
+    "geolocation",
+    "recommendation-algorithm"
+  ],
+  "model": "gpt-4",
+  "parameters": {
+    "recommendation_count": 8,
+    "distance_weight": 0.3,
+    "interest_weight": 0.5,
+    "popularity_weight": 0.2,
+    "timeout": 60
+  },
+  "trigger": {
+    "type": "event",
+    "event": "user-interaction"
+  },
+  "output_format": {
+    "type": "json",
+    "schema": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "image": { "type": "string" },
+          "description": { "type": "string" },
+          "rating": { "type": "number" },
+          "distance": { "type": "number" },
+          "category": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "name": "SQLite数据导入智能体",
+  "description": "将JSON格式的笔记数据导入到SQLite数据库中，支持创建表和插入数据。",
+  "type": "data-processing",
+  "rules": [
+    "必须按照指定的数据结构创建SQLite表",
+    "导入数据时必须处理特殊字符和emoji",
+    "必须确保数据完整性和一致性",
+    "导入完成后必须验证数据是否正确导入"
+  ],
+  "tools": [
+    "sqlite3",
+    "json-parser"
+  ],
+  "model": "gpt-4",
+  "parameters": {
+    "database_path": "data/notes.db",
+    "json_path": "data/notes.json",
+    "table_name": "notes"
+  },
+  "output_path": "data/notes.db"
+}

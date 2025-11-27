@@ -1,0 +1,29 @@
+{
+  "name": "南京景点内容审核智能体",
+  "description": "审核采集到的南京景点信息，检查信息的真实性、准确性、完整性，过滤虚假信息和夸大其词的内容，确保信息符合内容规范。",
+  "type": "content-review",
+  "rules": [
+    "检查景点信息的完整性：名称、图片、简介、开放时间、门票价格、交通信息、地址",
+    "检查图片质量：高清、美观、符合景点特色",
+    "检查文字信息：中肯、客观、实用，避免夸大其词",
+    "检查外部链接：必须指向官方网站或权威平台",
+    "过滤虚假信息和夸大其词的内容",
+    "确保信息符合项目规定的内容规范"
+  ],
+  "tools": [
+    "content-validation",
+    "image-quality-check",
+    "link-validation"
+  ],
+  "model": "gpt-4",
+  "parameters": {
+    "confidence_threshold": 0.8,
+    "timeout": 120,
+    "retry_count": 2
+  },
+  "trigger": {
+    "type": "event",
+    "event": "data-collection-completed"
+  },
+  "output_path": "data/approved-attractions.json"
+}
