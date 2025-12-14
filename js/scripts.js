@@ -1265,8 +1265,8 @@ document.addEventListener('DOMContentLoaded', function() {
         `;
         
         try {
-            // 调用后端AI路线规划API，使用完整URL
-            const apiUrl = window.location.origin + '/api/v1/agent/trip-planning';
+            // 调用后端AI路线规划API，使用Node.js服务器地址
+            const apiUrl = 'http://localhost:3000/api/v1/agent/trip-planning';
             console.log('调用API:', apiUrl);
             console.log('请求参数:', { days, budget, interests, specialNeeds });
             
