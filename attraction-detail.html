@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -41,17 +42,19 @@
                 opacity: 0;
                 transform: translateY(20px);
             }
+
             to {
                 opacity: 1;
                 transform: translateY(0);
             }
         }
-        
+
         .animate-fade-in {
             animation: fadeIn 0.8s ease-out forwards;
         }
     </style>
 </head>
+
 <body class="bg-moon-white bg-texture font-song text-daiwa-gray">
     <!-- 导航栏 -->
     <header id="navbar" class="fixed w-full z-50 transition-all duration-300 bg-sky-blue bg-opacity-95">
@@ -59,14 +62,19 @@
             <h1 class="text-3xl font-kai text-white text-shadow">金陵札记</h1>
             <nav class="hidden md:flex space-x-8">
                 <a href="index.html" class="text-white hover:text-grass-green transition-colors duration-300">首页</a>
-                <a href="index.html#attractions" class="text-white hover:text-grass-green transition-colors duration-300">景点指南</a>
-                <a href="index.html#notes" class="text-white hover:text-grass-green transition-colors duration-300">精彩笔记</a>
-                <a href="index.html#routes" class="text-white hover:text-grass-green transition-colors duration-300">路线规划</a>
-                <a href="index.html#about" class="text-white hover:text-grass-green transition-colors duration-300">关于我们</a>
+                <a href="index.html#attractions"
+                    class="text-white hover:text-grass-green transition-colors duration-300">景点指南</a>
+                <a href="index.html#notes"
+                    class="text-white hover:text-grass-green transition-colors duration-300">精彩笔记</a>
+                <a href="index.html#routes"
+                    class="text-white hover:text-grass-green transition-colors duration-300">路线规划</a>
+                <a href="index.html#about"
+                    class="text-white hover:text-grass-green transition-colors duration-300">关于我们</a>
             </nav>
             <div class="flex items-center space-x-4">
                 <div class="hidden md:block">
-                    <input type="text" placeholder="搜索景点或攻略..." class="px-4 py-2 rounded-full text-daiwa-gray focus:outline-none focus:ring-2 focus:ring-grass-green w-64">
+                    <input type="text" placeholder="搜索景点或攻略..."
+                        class="px-4 py-2 rounded-full text-daiwa-gray focus:outline-none focus:ring-2 focus:ring-grass-green w-64">
                 </div>
                 <div class="md:hidden">
                     <button id="menu-toggle" class="text-white focus:outline-none">
@@ -78,13 +86,18 @@
             <div id="mobile-menu" class="hidden md:hidden bg-sky-blue bg-opacity-95 absolute w-full top-full">
                 <div class="container mx-auto px-4 py-4 flex flex-col space-y-4">
                     <div class="md:hidden mb-4">
-                        <input type="text" placeholder="搜索景点或攻略..." class="px-4 py-2 rounded-full text-daiwa-gray focus:outline-none focus:ring-2 focus:ring-grass-green w-full">
+                        <input type="text" placeholder="搜索景点或攻略..."
+                            class="px-4 py-2 rounded-full text-daiwa-gray focus:outline-none focus:ring-2 focus:ring-grass-green w-full">
                     </div>
                     <a href="index.html" class="text-white hover:text-grass-green transition-colors duration-300">首页</a>
-                    <a href="index.html#attractions" class="text-white hover:text-grass-green transition-colors duration-300">景点指南</a>
-                    <a href="index.html#notes" class="text-white hover:text-grass-green transition-colors duration-300">精彩笔记</a>
-                    <a href="index.html#routes" class="text-white hover:text-grass-green transition-colors duration-300">路线规划</a>
-                    <a href="index.html#about" class="text-white hover:text-grass-green transition-colors duration-300">关于我们</a>
+                    <a href="index.html#attractions"
+                        class="text-white hover:text-grass-green transition-colors duration-300">景点指南</a>
+                    <a href="index.html#notes"
+                        class="text-white hover:text-grass-green transition-colors duration-300">精彩笔记</a>
+                    <a href="index.html#routes"
+                        class="text-white hover:text-grass-green transition-colors duration-300">路线规划</a>
+                    <a href="index.html#about"
+                        class="text-white hover:text-grass-green transition-colors duration-300">关于我们</a>
                 </div>
             </div>
         </div>
@@ -95,7 +108,8 @@
         <div class="container mx-auto px-4">
             <!-- 返回按钮 -->
             <div class="mb-8 animate-fade-in">
-                <a href="index.html#attractions" class="inline-flex items-center text-stone-blue hover:text-palace-red transition-colors">
+                <a href="index.html#attractions"
+                    class="inline-flex items-center text-stone-blue hover:text-palace-red transition-colors">
                     <i class="fa fa-arrow-left mr-2"></i>
                     返回景点列表
                 </a>
@@ -173,15 +187,18 @@
 
                     <!-- 分享和收藏 -->
                     <div class="flex flex-wrap gap-4">
-                        <button class="px-6 py-3 bg-palace-red text-white rounded-full hover:bg-stone-blue transition-colors duration-300 flex items-center">
+                        <button
+                            class="px-6 py-3 bg-palace-red text-white rounded-full hover:bg-stone-blue transition-colors duration-300 flex items-center">
                             <i class="fa fa-heart-o mr-2"></i>
                             收藏景点
                         </button>
-                        <button class="px-6 py-3 bg-stone-blue text-white rounded-full hover:bg-palace-red transition-colors duration-300 flex items-center">
+                        <button
+                            class="px-6 py-3 bg-stone-blue text-white rounded-full hover:bg-palace-red transition-colors duration-300 flex items-center">
                             <i class="fa fa-share-alt mr-2"></i>
                             分享景点
                         </button>
-                        <button class="px-6 py-3 bg-grass-green text-white rounded-full hover:bg-palace-red transition-colors duration-300 flex items-center">
+                        <button
+                            class="px-6 py-3 bg-grass-green text-white rounded-full hover:bg-palace-red transition-colors duration-300 flex items-center">
                             <i class="fa fa-map-marker mr-2"></i>
                             查看地图
                         </button>
@@ -192,43 +209,28 @@
     </section>
 
     <!-- 页脚 -->
-    <footer class="bg-daiwa-gray text-white py-10">
-        <div class="container mx-auto px-4">
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
-                <div>
-                    <h3 class="text-2xl font-kai mb-4">金陵札记</h3>
-                    <p class="text-gray-300">生于西康路，懂南京，更懂你的出行</p>
-                </div>
-                <div>
-                    <h4 class="font-bold mb-4">快速链接</h4>
-                    <ul class="space-y-2">
-                        <li><a href="index.html" class="text-gray-300 hover:text-white transition-colors">首页</a></li>
-                        <li><a href="index.html#attractions" class="text-gray-300 hover:text-white transition-colors">景点指南</a></li>
-                        <li><a href="index.html#notes" class="text-gray-300 hover:text-white transition-colors">精彩笔记</a></li>
-                        <li><a href="index.html#routes" class="text-gray-300 hover:text-white transition-colors">路线规划</a></li>
-                    </ul>
-                </div>
-                <div>
-                    <h4 class="font-bold mb-4">官方链接</h4>
-                    <ul class="space-y-2">
-                        <li><a href="http://wlj.nanjing.gov.cn" target="_blank" class="text-gray-300 hover:text-white transition-colors">南京文旅局官网</a></li>
-                        <li><a href="https://www.njmuseum.org.cn" target="_blank" class="text-gray-300 hover:text-white transition-colors">南京博物院</a></li>
-                        <li><a href="https://www.zschina.org.cn" target="_blank" class="text-gray-300 hover:text-white transition-colors">钟山风景区</a></li>
-                    </ul>
-                </div>
-                <div>
-                    <h4 class="font-bold mb-4">联系我们</h4>
-                    <ul class="space-y-2">
-                        <li class="flex items-center"><i class="fa fa-envelope mr-2"></i> contact@jinlingnote.com</li>
-                        <li class="flex items-center"><i class="fa fa-map-marker mr-2"></i> 南京市鼓楼区西康路1号</li>
-                    </ul>
-                </div>
-            </div>
-            <div class="border-t border-gray-600 mt-8 pt-8 text-center text-gray-400">
-                <p>© 2023 金陵札记 - 南京旅游攻略 | 保留所有权利</p>
-            </div>
-        </div>
     </footer>
+
+    <!-- 悬浮音乐播放器 -->
+    <div id="music-player-container">
+        <!-- 旋转唱片 -->
+        <div id="music-disc" class="music-disc" title="点击播放/暂停">
+            <!-- 唱片封面 -->
+        </div>
+
+        <!-- 控制条 -->
+        <div class="music-controls">
+            <span id="current-song-name" class="song-info">青花瓷 - 周杰伦</span>
+            <button id="btn-prev" class="control-btn" title="上一首"><i class="fa fa-step-backward"></i></button>
+            <button id="btn-play-pause" class="control-btn" title="播放/暂停"><i class="fa fa-play"></i></button>
+            <button id="btn-next" class="control-btn" title="下一首"><i class="fa fa-step-forward"></i></button>
+            <button id="btn-toggle-effects" class="control-btn" title="开关粒子效果"
+                style="margin-left: 8px; background: rgba(255,182,193,0.3);"><i class="fa fa-snowflake-o"></i></button>
+        </div>
+
+        <!-- 音频元素 -->
+        <audio id="bg-music" preload="none"></audio>
+    </div>
 
     <!-- 地图模态框 -->
     <div id="map-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center">
@@ -241,9 +243,11 @@
     </div>
 
     <!-- JavaScript -->
+    <script src="js/seasonal-effects.js"></script>
+    <script src="./js/scripts.js"></script>
     <script>
         // 导航栏滚动效果
-        window.addEventListener('scroll', function() {
+        window.addEventListener('scroll', function () {
             const navbar = document.getElementById('navbar');
             if (window.scrollY > 50) {
                 navbar.classList.add('shadow-md');
@@ -253,7 +257,7 @@
         });
 
         // 移动端菜单切换
-        document.getElementById('menu-toggle').addEventListener('click', function() {
+        document.getElementById('menu-toggle').addEventListener('click', function () {
             const mobileMenu = document.getElementById('mobile-menu');
             mobileMenu.classList.toggle('hidden');
         });
@@ -365,38 +369,38 @@
             const mapModal = document.getElementById('map-modal');
             const closeMapBtn = document.getElementById('close-map');
             const mapContainer = document.getElementById('map-container');
-            
+
             let map = null;
             let marker = null;
-            
+
             // 点击查看地图按钮
             if (viewMapBtn) {
-                viewMapBtn.addEventListener('click', function() {
+                viewMapBtn.addEventListener('click', function () {
                     mapModal.classList.remove('hidden');
-                    
+
                     // 如果地图尚未初始化，初始化地图
                     if (!map) {
                         initQQMap();
                     }
                 });
             }
-            
+
             // 点击关闭按钮
             if (closeMapBtn) {
-                closeMapBtn.addEventListener('click', function() {
+                closeMapBtn.addEventListener('click', function () {
                     mapModal.classList.add('hidden');
                 });
             }
-            
+
             // 点击模态框背景关闭
             if (mapModal) {
-                mapModal.addEventListener('click', function(e) {
+                mapModal.addEventListener('click', function (e) {
                     if (e.target === mapModal) {
                         mapModal.classList.add('hidden');
                     }
                 });
             }
-            
+
             // 初始化腾讯地图
             function initQQMap() {
                 // 创建地图实例
@@ -412,38 +416,38 @@
                         position: qq.maps.ControlPosition.BOTTOM_LEFT
                     }
                 });
-                
+
                 // 获取景点信息
                 const attractionName = document.getElementById('attraction-name').textContent;
                 const address = document.getElementById('attraction-address').textContent;
-                
+
                 // 使用腾讯地图的地理编码服务将地址转换为坐标
                 const geocoder = new qq.maps.Geocoder({
-                    complete: function(result) {
+                    complete: function (result) {
                         if (result.detail.location) {
                             // 获取坐标
                             const location = result.detail.location;
-                            
+
                             // 设置地图中心点
                             map.setCenter(location);
-                            
+
                             // 创建标记
                             marker = new qq.maps.Marker({
                                 position: location,
                                 map: map,
                                 title: attractionName
                             });
-                            
+
                             // 创建信息窗口
                             const infoWindow = new qq.maps.InfoWindow({
                                 content: `<div style="padding: 10px;"><strong>${attractionName}</strong><p>${address}</p></div>`
                             });
-                            
+
                             // 打开信息窗口
                             infoWindow.open(map, marker);
-                            
+
                             // 点击标记时显示信息窗口
-                            qq.maps.event.addListener(marker, 'click', function() {
+                            qq.maps.event.addListener(marker, 'click', function () {
                                 infoWindow.open(map, marker);
                             });
                         } else {
@@ -452,14 +456,14 @@
                         }
                     }
                 });
-                
+
                 // 发起地理编码请求
                 geocoder.getLocation(address);
             }
         }
 
         // 页面加载完成后加载景点数据和初始化地图功能
-        window.addEventListener('DOMContentLoaded', async function() {
+        window.addEventListener('DOMContentLoaded', async function () {
             // 先加载景点数据
             await loadAttractionData();
             // 数据加载完成后初始化地图功能
@@ -467,4 +471,5 @@
         });
     </script>
 </body>
+
 </html>

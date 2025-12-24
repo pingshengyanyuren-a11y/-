@@ -28,10 +28,10 @@ class SeasonalEffects {
         this.canvas.id = 'seasonal-effects-canvas';
         this.canvas.style.cssText = `
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            pointer-events: none; z-index: 1000; opacity: 0;
+            pointer-events: none; z-index: 5; opacity: 0;
             transition: opacity 1.5s ease-in-out;
         `;
-        document.body.appendChild(this.canvas);
+        document.body.prepend(this.canvas);
         this.resize();
     }
 

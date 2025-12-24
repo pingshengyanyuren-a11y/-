@@ -90,12 +90,28 @@
         </div>
     </main>
 
-    <footer class="bg-stone-blue text-white py-8 mt-auto">
-        <div class="container mx-auto px-4 text-center">
-            <h2 class="text-2xl font-kai mb-4">金陵札记</h2>
-            <p class="text-white/60 text-sm">Design by Antigravity</p>
-        </div>
     </footer>
+
+    <!-- 悬浮音乐播放器 -->
+    <div id="music-player-container">
+        <!-- 旋转唱片 -->
+        <div id="music-disc" class="music-disc" title="点击播放/暂停">
+            <!-- 唱片封面 -->
+        </div>
+
+        <!-- 控制条 -->
+        <div class="music-controls">
+            <span id="current-song-name" class="song-info">青花瓷 - 周杰伦</span>
+            <button id="btn-prev" class="control-btn" title="上一首"><i class="fa fa-step-backward"></i></button>
+            <button id="btn-play-pause" class="control-btn" title="播放/暂停"><i class="fa fa-play"></i></button>
+            <button id="btn-next" class="control-btn" title="下一首"><i class="fa fa-step-forward"></i></button>
+            <button id="btn-toggle-effects" class="control-btn" title="开关粒子效果"
+                style="margin-left: 8px; background: rgba(255,182,193,0.3);"><i class="fa fa-snowflake-o"></i></button>
+        </div>
+
+        <!-- 音频元素 -->
+        <audio id="bg-music" preload="none"></audio>
+    </div>
 
     <script>
         // State

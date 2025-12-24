@@ -2765,18 +2765,16 @@ document.addEventListener('DOMContentLoaded', function () {
         // 加载歌曲
         function loadSong(index) {
             const song = playlist[index];
-            // 对文件名进行编码以处理中文和特殊字符
-            const encodedSrc = song.src.split('/').map(part => encodeURIComponent(part)).join('/').replace('music/', 'music/'); // 简单处理，实际只要编码文件名
-            // 修正：直接对文件名部分编码
-            const fileName = song.src.split('music/')[1];
-            // bgMusic.src = `music/${encodeURIComponent(fileName)}`; // 这种方式对于特定符号可能更安全，但直接赋路径通常也行
-            bgMusic.src = song.src; // 现代浏览器通常会自动处理
+            bgMusic.src = song.src;
             songNameDisplay.textContent = song.name;
 
             // 设置对应的动效季节
             if (song.season) {
                 seasonalEffects.setSeason(song.season);
             }
+
+            // 保存当前歌曲索引
+            localStorage.setItem('music_current_index', index);
         }
 
         // 播放
@@ -2786,10 +2784,14 @@ document.addEventListener('DOMContentLoaded', function () {
                 musicDisc.classList.add('playing');
                 playPauseBtn.innerHTML = '<i class="fa fa-pause"></i>';
                 // 启动动效
-                seasonalEffects.start();
+                if (seasonalEffects.isEnabled) {
+                    seasonalEffects.start();
+                }
+                localStorage.setItem('music_playing', 'true');
             }).catch(e => {
                 console.error("播放失败:", e);
-                // 可能是自动播放策略限制，提示用户点击
+                isMusicPlaying = false;
+                localStorage.setItem('music_playing', 'false');
             });
         }
 
@@ -2799,11 +2801,65 @@ document.addEventListener('DOMContentLoaded', function () {
             isMusicPlaying = false;
             musicDisc.classList.remove('playing');
             playPauseBtn.innerHTML = '<i class="fa fa-play"></i>';
-            // 动效不再随暂停而停止，保持飘落
+            localStorage.setItem('music_playing', 'false');
         }
 
-        // 初始化第一首
+        // 记录播放进度
+        bgMusic.addEventListener('timeupdate', () => {
+            if (isMusicPlaying) {
+                localStorage.setItem('music_current_time', bgMusic.currentTime);
+            }
+        });
+
+        // 初始化状态恢复
+        const savedIndex = localStorage.getItem('music_current_index');
+        const savedTime = localStorage.getItem('music_current_time');
+        const wasPlaying = localStorage.getItem('music_playing') === 'true';
+        const effectsEnabled = localStorage.getItem('effects_enabled');
+
+        // 恢复动效开关状态
+        if (effectsEnabled === 'false') {
+            seasonalEffects.isEnabled = false;
+            const toggleBtn = document.getElementById('btn-toggle-effects');
+            if (toggleBtn) {
+                toggleBtn.style.background = 'rgba(128,128,128,0.3)';
+                toggleBtn.title = '开启粒子效果';
+            }
+        }
+
+        if (savedIndex !== null) {
+            currentSongIndex = parseInt(savedIndex);
+        }
+
         loadSong(currentSongIndex);
+
+        // 等待音频元数据加载完成后再设置进度和播放
+        const onMetadataLoaded = () => {
+            if (savedTime !== null && savedTime !== 'NaN') {
+                bgMusic.currentTime = parseFloat(savedTime);
+            }
+
+            // 尝试自动恢复播放
+            if (wasPlaying) {
+                playMusic();
+            }
+        };
+
+        // 如果元数据已加载，直接执行；否则等待
+        if (bgMusic.readyState >= 1) {
+            onMetadataLoaded();
+        } else {
+            bgMusic.addEventListener('loadedmetadata', onMetadataLoaded, { once: true });
+        }
+
+        // 添加用户交互后的播放恢复（处理浏览器自动播放限制）
+        const autoPlayHandler = () => {
+            if (!isMusicPlaying && localStorage.getItem('music_playing') === 'true') {
+                playMusic();
+            }
+            document.removeEventListener('click', autoPlayHandler);
+        };
+        document.addEventListener('click', autoPlayHandler, { once: true });
 
         // 按钮事件
         playPauseBtn.addEventListener('click', (e) => {
@@ -2862,6 +2918,7 @@ document.addEventListener('DOMContentLoaded', function () {
             toggleEffectsBtn.addEventListener('click', (e) => {
                 e.stopPropagation();
                 const enabled = seasonalEffects.toggle();
+                localStorage.setItem('effects_enabled', enabled);
                 if (enabled) {
                     toggleEffectsBtn.style.background = 'rgba(255,182,193,0.3)';
                     toggleEffectsBtn.title = '关闭粒子效果';
