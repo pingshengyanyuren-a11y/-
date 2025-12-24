@@ -1,0 +1,1009 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>閲戦櫟鏈 - 鍗椾含鍩庡競娓告敾鐣?/title>
+    <!-- 澶栭儴璧勬簮 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <!-- 鑷畾涔塗ailwind閰嶇疆 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'daiwa-gray': '#5A5A5A',
+                        'palace-red': '#C41E3A',
+                        'moon-white': '#F5F5F0',
+                        'stone-blue': '#3D5A80',
+                        'light-beige': '#F5F2E9',
+                        'sky-blue': '#87CEEB',  /* 澶╃┖钃?*/
+                        'grass-green': '#66CC66',  /* 鑽夋湪缁?*/
+                        'warm-yellow': '#FFCC66',  /* 鏆栭粍鑹?*/
+                    },
+                    fontFamily: {
+                        'song': ['serif'],
+                        'kai': ['cursive'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- 寮曞叆澶栭儴CSS鏂囦欢 -->
+    <link href="./css/styles.css" rel="stylesheet">
+    <!-- 寮曞叆鑵捐鍦板浘JavaScript SDK -->
+    <script src="https://map.qq.com/api/js?v=2.exp&key=OB4BZ-D4W3U-B7VVO-4PJWW-6TKDJ-WPB77"></script>
+    <!-- 鍔ㄧ敾鏍峰紡 -->
+    <style>
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes zoomIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        
+        .animate-fade-in-down {
+            animation: fadeInDown 1s ease-out forwards;
+        }
+        
+        .animate-fade-in-up {
+            animation: fadeInUp 1s ease-out forwards;
+        }
+        
+        .animate-zoom-in {
+            animation: zoomIn 0.8s ease-out forwards;
+        }
+        
+        .bg-texture {
+            background-image: url('data:image/svg+xml,%3Csvg width="100" height="100" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"%3E%3Cpath d="M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM12 60c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z" fill="%239C92AC" fill-opacity="0.05" fill-rule="evenodd"/%3E%3C/svg%3E');
+        }
+        
+        /* 骞虫粦婊氬姩 */
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        /* 闃村奖鏁堟灉 */
+        .custom-shadow {
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* 鍗＄墖鎮仠鏁堟灉 */
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+        }
+    </style>
+</head>
+<body class="bg-moon-white bg-texture font-song text-daiwa-gray">
+    <!-- 瀵艰埅鏍?-->
+    <header id="navbar" class="fixed w-full z-50 transition-all duration-300 bg-white/90 backdrop-blur-md shadow-md">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <h1 class="text-3xl md:text-4xl font-kai text-stone-blue font-bold tracking-wider">閲戦櫟鏈</h1>
+            <nav class="hidden md:flex space-x-8">
+                <a href="index.html" class="text-stone-blue hover:text-palace-red transition-all duration-300 font-semibold relative group">
+                    棣栭〉
+                    <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-palace-red transition-all duration-300 group-hover:w-full"></span>
+                </a>
+                <a href="index.html#attractions" class="text-stone-blue hover:text-palace-red transition-all duration-300 font-semibold relative group">
+                    鏅偣鎸囧崡
+                    <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-palace-red transition-all duration-300 group-hover:w-full"></span>
+                </a>
+                <a href="index.html#notes" class="text-stone-blue hover:text-palace-red transition-all duration-300 font-semibold relative group">
+                    绮惧僵绗旇
+                    <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-palace-red transition-all duration-300 group-hover:w-full"></span>
+                </a>
+                <a href="index.html#routes" class="text-stone-blue hover:text-palace-red transition-all duration-300 font-semibold relative group">
+                    璺嚎瑙勫垝
+                    <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-palace-red transition-all duration-300 group-hover:w-full"></span>
+                </a>
+                <a href="index.html#about" class="text-stone-blue hover:text-palace-red transition-all duration-300 font-semibold relative group">
+                    鍏充簬鎴戜滑
+                    <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-palace-red transition-all duration-300 group-hover:w-full"></span>
+                </a>
+            </nav>
+            <div class="flex items-center space-x-4">
+                <!-- 鎼滅储妗?-->
+                <div class="relative hidden md:block w-64">
+                    <input type="text" id="search-input" placeholder="鎼滅储鏅偣鎴栨敾鐣?.." class="w-full px-4 py-2 pl-10 rounded-full bg-light-beige text-daiwa-gray focus:outline-none focus:ring-2 focus:ring-palace-red transition-all shadow-sm hover:shadow-md">
+                    <i class="fa fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 transition-colors hover:text-palace-red"></i>
+                    <!-- 鎼滅储缁撴灉涓嬫媺妗?-->
+                    <div id="search-results" class="absolute left-0 right-0 mt-2 bg-white rounded-xl shadow-xl hidden z-50 max-h-60 overflow-y-auto border border-gray-100"></div>
+                </div>
+                <div class="md:hidden">
+                    <button id="menu-toggle" class="text-stone-blue focus:outline-none hover:text-palace-red transition-colors duration-300 p-2 rounded-full hover:bg-light-beige">
+                        <i class="fa fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+            <!-- 绉诲姩绔彍鍗?-->
+            <div id="mobile-menu" class="hidden md:hidden bg-white shadow-xl absolute w-full top-full left-0 right-0 z-50 rounded-b-xl border-t border-gray-100">
+                <div class="container mx-auto px-4 py-4 flex flex-col space-y-3">
+                    <!-- 绉诲姩绔悳绱㈡ -->
+                    <div class="relative mb-4">
+                        <input type="text" id="mobile-search-input" placeholder="鎼滅储鏅偣鎴栨敾鐣?.." class="w-full px-4 py-2 pl-10 rounded-full bg-light-beige text-daiwa-gray focus:outline-none focus:ring-2 focus:ring-palace-red transition-all shadow-sm">
+                        <i class="fa fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                        <!-- 绉诲姩绔悳绱㈢粨鏋滀笅鎷夋 -->
+                        <div id="mobile-search-results" class="absolute left-0 right-0 mt-2 bg-white rounded-lg shadow-lg hidden z-50 max-h-60 overflow-y-auto border border-gray-100"></div>
+                    </div>
+                    <a href="index.html" class="text-stone-blue hover:text-palace-red transition-colors duration-300 font-semibold py-3 px-4 rounded-lg hover:bg-light-beige">棣栭〉</a>
+                    <a href="index.html#attractions" class="text-stone-blue hover:text-palace-red transition-colors duration-300 font-semibold py-3 px-4 rounded-lg hover:bg-light-beige">鏅偣鎸囧崡</a>
+                    <a href="index.html#notes" class="text-stone-blue hover:text-palace-red transition-colors duration-300 font-semibold py-3 px-4 rounded-lg hover:bg-light-beige">绮惧僵绗旇</a>
+                    <a href="index.html#routes" class="text-stone-blue hover:text-palace-red transition-colors duration-300 font-semibold py-3 px-4 rounded-lg hover:bg-light-beige">璺嚎瑙勫垝</a>
+                    <a href="index.html#about" class="text-stone-blue hover:text-palace-red transition-colors duration-300 font-semibold py-3 px-4 rounded-lg hover:bg-light-beige">鍏充簬鎴戜滑</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 杞挱鍥?-->
+    <section class="relative h-[60vh] md:h-[80vh] lg:h-screen overflow-hidden">
+        <div id="carousel" class="relative h-full">
+            <!-- 棰愬拰璺皯鍥藉缓绛?-->
+            <div class="carousel-item absolute inset-0 bg-cover bg-center transition-all duration-1500 ease-in-out opacity-100 transform translate-x-0" 
+                 style="background-image: url('./images/棰愬拰璺?jpg'); background-position: center 40%;">
+                <div class="absolute inset-0 bg-gradient-to-b from-black/70 via-black/50 to-black/30"></div>
+                <div class="absolute inset-0 flex items-center justify-center">
+                    <div class="text-center text-white px-4 max-w-4xl">
+                        <h2 class="text-4xl md:text-6xl lg:text-7xl font-kai mb-6 text-shadow animate-fade-in-down leading-tight">棰愬拰璺皯鍥藉缓绛?/h2>
+                        <p class="text-lg md:text-xl lg:text-3xl mx-auto text-shadow animate-fade-in-up max-w-2xl leading-relaxed">姊ф娣卞鐨勬皯鍥借蹇嗭紝姣忎竴鏍嬪缓绛戦兘钘忕潃鏁呬簨</p>
+                        <a href="#attractions" class="inline-block mt-8 md:mt-10 px-8 py-3 md:px-12 md:py-4 bg-palace-red text-white rounded-full hover:bg-stone-blue transition-all duration-500 font-bold animate-zoom-in text-base md:text-lg transform hover:scale-105 shadow-xl">
+                            鎺㈢储鏅偣 <i class="fa fa-arrow-right ml-2"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 绉︽樊娌冲鏅?-->
+            <div class="carousel-item absolute inset-0 bg-cover bg-center transition-all duration-1500 ease-in-out opacity-0 transform translate-x-full" 
+                 style="background-image: url('./images/绉︽樊娌?jpg'); background-position: center 50%;">
+                <div class="absolute inset-0 bg-gradient-to-b from-black/70 via-black/50 to-black/30"></div>
+                <div class="absolute inset-0 flex items-center justify-center">
+                    <div class="text-center text-white px-4 max-w-4xl">
+                        <h2 class="text-4xl md:text-6xl lg:text-7xl font-kai mb-6 text-shadow animate-fade-in-down leading-tight">绉︽樊娌冲鏅?/h2>
+                        <p class="text-lg md:text-xl lg:text-3xl mx-auto text-shadow animate-fade-in-up max-w-2xl leading-relaxed">鐢昏埆鍑屾尝锛岀伅褰辨憞绾紝澶滄父鎵嶆槸绉︽樊鐨勬纭墦寮€鏂瑰紡</p>
+                        <a href="#attractions" class="inline-block mt-8 md:mt-10 px-8 py-3 md:px-12 md:py-4 bg-palace-red text-white rounded-full hover:bg-stone-blue transition-all duration-500 font-bold animate-zoom-in text-base md:text-lg transform hover:scale-105 shadow-xl">
+                            鎺㈢储鏅偣 <i class="fa fa-arrow-right ml-2"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 閽熷北椋庢櫙鍚嶈儨鍖?-->
+            <div class="carousel-item absolute inset-0 bg-cover bg-center transition-all duration-1500 ease-in-out opacity-0 transform translate-x-full" 
+                 style="background-image: url('./images/涓北闄?jpg'); background-position: center 40%;">
+                <div class="absolute inset-0 bg-gradient-to-b from-black/70 via-black/50 to-black/30"></div>
+                <div class="absolute inset-0 flex items-center justify-center">
+                    <div class="text-center text-white px-4 max-w-4xl">
+                        <h2 class="text-4xl md:text-6xl lg:text-7xl font-kai mb-6 text-shadow animate-fade-in-down leading-tight">閽熷北椋庢櫙鍚嶈儨鍖?/h2>
+                        <p class="text-lg md:text-xl lg:text-3xl mx-auto text-shadow animate-fade-in-up max-w-2xl leading-relaxed">涓€鍩庡北姘村崐鍩庢灄锛屼覆鑱旇捣鍗椾含鐨勫巻鍙蹭笌鑷劧</p>
+                        <a href="#attractions" class="inline-block mt-8 md:mt-10 px-8 py-3 md:px-12 md:py-4 bg-palace-red text-white rounded-full hover:bg-stone-blue transition-all duration-500 font-bold animate-zoom-in text-base md:text-lg transform hover:scale-105 shadow-xl">
+                            鎺㈢储鏅偣 <i class="fa fa-arrow-right ml-2"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 绾㈠北妫灄鍔ㄧ墿鍥?-->
+            <div class="carousel-item absolute inset-0 bg-cover bg-center transition-all duration-1500 ease-in-out opacity-0 transform translate-x-full" 
+                 style="background-image: url('./images/绾㈠北鍔ㄧ墿鍥?jpg'); background-position: center 40%;">
+                <div class="absolute inset-0 bg-gradient-to-b from-black/70 via-black/50 to-black/30"></div>
+                <div class="absolute inset-0 flex items-center justify-center">
+                    <div class="text-center text-white px-4 max-w-4xl">
+                        <h2 class="text-4xl md:text-6xl lg:text-7xl font-kai mb-6 text-shadow animate-fade-in-down leading-tight">绾㈠北妫灄鍔ㄧ墿鍥?/h2>
+                        <p class="text-lg md:text-xl lg:text-3xl mx-auto text-shadow animate-fade-in-up max-w-2xl leading-relaxed">30鍏冮棬绁ㄩ€涗竴澶╋紒鏈湴浜虹钘忕殑浜插瓙娓稿疂钘忓湴</p>
+                        <a href="#attractions" class="inline-block mt-8 md:mt-10 px-8 py-3 md:px-12 md:py-4 bg-palace-red text-white rounded-full hover:bg-stone-blue transition-all duration-500 font-bold animate-zoom-in text-base md:text-lg transform hover:scale-105 shadow-xl">
+                            鎺㈢储鏅偣 <i class="fa fa-arrow-right ml-2"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 鍗椾含鍗氱墿闄?-->
+            <div class="carousel-item absolute inset-0 bg-cover bg-center transition-all duration-1500 ease-in-out opacity-0 transform translate-x-full" 
+                 style="background-image: url('./images/鍗椾含鍗氱墿闄?jpg'); background-position: center 30%;">
+                <div class="absolute inset-0 bg-gradient-to-b from-black/70 via-black/50 to-black/30"></div>
+                <div class="absolute inset-0 flex items-center justify-center">
+                    <div class="text-center text-white px-4 max-w-4xl">
+                        <h2 class="text-4xl md:text-6xl lg:text-7xl font-kai mb-6 text-shadow animate-fade-in-down leading-tight">鍗椾含鍗氱墿闄?/h2>
+                        <p class="text-lg md:text-xl lg:text-3xl mx-auto text-shadow animate-fade-in-up max-w-2xl leading-relaxed">鍏嶈垂棰勭害锛佹皯鍥介绌胯秺鎷嶇収锛屽巻鍙叉枃鐗╃湅涓嶅仠</p>
+                        <a href="#attractions" class="inline-block mt-8 md:mt-10 px-8 py-3 md:px-12 md:py-4 bg-palace-red text-white rounded-full hover:bg-stone-blue transition-all duration-500 font-bold animate-zoom-in text-base md:text-lg transform hover:scale-105 shadow-xl">
+                            鎺㈢储鏅偣 <i class="fa fa-arrow-right ml-2"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 宸﹀彸鎺у埗绠ご -->
+        <button id="prev-slide" class="absolute left-4 md:left-8 top-1/2 transform -translate-y-1/2 bg-white/20 text-white p-3 md:p-4 rounded-full hover:bg-white/40 transition-all duration-500 z-10 backdrop-blur-md shadow-lg hover:shadow-xl">
+            <i class="fa fa-chevron-left text-2xl md:text-3xl"></i>
+        </button>
+        <button id="next-slide" class="absolute right-4 md:right-8 top-1/2 transform -translate-y-1/2 bg-white/20 text-white p-3 md:p-4 rounded-full hover:bg-white/40 transition-all duration-500 z-10 backdrop-blur-md shadow-lg hover:shadow-xl">
+            <i class="fa fa-chevron-right text-2xl md:text-3xl"></i>
+        </button>
+        
+        <!-- 杞挱鎺у埗 -->
+        <div class="absolute bottom-8 md:bottom-16 left-0 right-0 flex justify-center space-x-3 md:space-x-4">
+            <button class="carousel-dot w-4 h-4 md:w-5 md:h-5 rounded-full bg-white transition-all duration-500 hover:scale-150" data-index="0"></button>
+            <button class="carousel-dot w-4 h-4 md:w-5 md:h-5 rounded-full bg-white/50 transition-all duration-500 hover:scale-150" data-index="1"></button>
+            <button class="carousel-dot w-4 h-4 md:w-5 md:h-5 rounded-full bg-white/50 transition-all duration-500 hover:scale-150" data-index="2"></button>
+            <button class="carousel-dot w-4 h-4 md:w-5 md:h-5 rounded-full bg-white/50 transition-all duration-500 hover:scale-150" data-index="3"></button>
+            <button class="carousel-dot w-4 h-4 md:w-5 md:h-5 rounded-full bg-white/50 transition-all duration-500 hover:scale-150" data-index="4"></button>
+        </div>
+        
+        <!-- 鏆傚仠/鎾斁鎸夐挳 -->
+        <button id="play-pause" class="absolute top-6 md:top-10 right-6 md:right-10 bg-white/20 text-white p-3 md:p-4 rounded-full hover:bg-white/40 transition-all duration-500 z-10 backdrop-blur-md shadow-lg hover:shadow-xl">
+            <i class="fa fa-pause text-lg md:text-xl"></i>
+        </button>
+    </section>
+
+
+
+    <!-- 鐑棬鏅偣TOP10 -->
+    <section class="py-20 bg-white">
+        <div class="container mx-auto px-4">
+            <h2 class="text-4xl md:text-5xl font-kai text-center mb-16 text-stone-blue relative">
+                <span class="inline-block relative">
+                    鐑棬鏅偣TOP10
+                    <span class="absolute -bottom-3 left-1/2 transform -translate-x-1/2 w-32 h-1 bg-palace-red"></span>
+                </span>
+            </h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
+                <!-- 鏅偣1 -->
+                <a href="notes.html" class="block bg-gradient-to-br from-light-beige to-white rounded-xl p-6 text-center shadow-lg hover:shadow-2xl transition-all duration-500 card-hover transform hover:-translate-y-2 relative overflow-hidden group">
+                    <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-palace-red to-stone-blue"></div>
+                    <div class="w-14 h-14 rounded-full bg-palace-red flex items-center justify-center text-white text-2xl font-bold mx-auto mb-4 shadow-lg group-hover:scale-110 transition-transform duration-300">1</div>
+                    <h3 class="font-bold text-xl text-stone-blue mb-2 group-hover:text-palace-red transition-colors duration-300">涓北闄?/h3>
+                    <div class="text-sm text-gray-600 mb-4">鍏嶈垂棰勭害</div>
+                    <div class="flex justify-center space-x-2 flex-wrap">
+                        <span class="text-xs bg-palace-red/10 text-palace-red px-3 py-1 rounded-full">鍘嗗彶浜烘枃</span>
+                        <span class="text-xs bg-green-100 text-green-600 px-3 py-1 rounded-full">鍏嶈垂</span>
+                    </div>
+                </a>
+                
+                <!-- 鏅偣2 -->
+                <a href="notes.html" class="block bg-gradient-to-br from-light-beige to-white rounded-xl p-6 text-center shadow-lg hover:shadow-2xl transition-all duration-500 card-hover transform hover:-translate-y-2 relative overflow-hidden group">
+                    <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-palace-red to-stone-blue"></div>
+                    <div class="w-14 h-14 rounded-full bg-palace-red flex items-center justify-center text-white text-2xl font-bold mx-auto mb-4 shadow-lg group-hover:scale-110 transition-transform duration-300">2</div>
+                    <h3 class="font-bold text-xl text-stone-blue mb-2 group-hover:text-palace-red transition-colors duration-300">鍗椾含鍗氱墿闄?/h3>
+                    <div class="text-sm text-gray-600 mb-4">鍏嶈垂棰勭害</div>
+                    <div class="flex justify-center space-x-2 flex-wrap">
+                        <span class="text-xs bg-palace-red/10 text-palace-red px-3 py-1 rounded-full">鍘嗗彶浜烘枃</span>
+                        <span class="text-xs bg-green-100 text-green-600 px-3 py-1 rounded-full">鍏嶈垂</span>
+                    </div>
+                </a>
+                
+                <!-- 鏅偣3 -->
+                <a href="notes.html" class="block bg-gradient-to-br from-light-beige to-white rounded-xl p-6 text-center shadow-lg hover:shadow-2xl transition-all duration-500 card-hover transform hover:-translate-y-2 relative overflow-hidden group">
+                    <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-palace-red to-stone-blue"></div>
+                    <div class="w-14 h-14 rounded-full bg-palace-red flex items-center justify-center text-white text-2xl font-bold mx-auto mb-4 shadow-lg group-hover:scale-110 transition-transform duration-300">3</div>
+                    <h3 class="font-bold text-xl text-stone-blue mb-2 group-hover:text-palace-red transition-colors duration-300">澶瓙搴?/h3>
+                    <div class="text-sm text-gray-600 mb-4">澶滄櫙鏈€缇?/div>
+                    <div class="flex justify-center space-x-2 flex-wrap">
+                        <span class="text-xs bg-palace-red/10 text-palace-red px-3 py-1 rounded-full">鍘嗗彶浜烘枃</span>
+                        <span class="text-xs bg-yellow-100 text-yellow-600 px-3 py-1 rounded-full">缇庨琛楀尯</span>
+                    </div>
+                </a>
+                
+                <!-- 鏅偣4 -->
+                <a href="notes.html" class="block bg-gradient-to-br from-light-beige to-white rounded-xl p-6 text-center shadow-lg hover:shadow-2xl transition-all duration-500 card-hover transform hover:-translate-y-2 relative overflow-hidden group">
+                    <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-palace-red to-stone-blue"></div>
+                    <div class="w-14 h-14 rounded-full bg-palace-red flex items-center justify-center text-white text-2xl font-bold mx-auto mb-4 shadow-lg group-hover:scale-110 transition-transform duration-300">4</div>
+                    <h3 class="font-bold text-xl text-stone-blue mb-2 group-hover:text-palace-red transition-colors duration-300">鐜勬婀?/h3>
+                    <div class="text-sm text-gray-600 mb-4">鍏嶈垂</div>
+                    <div class="flex justify-center space-x-2 flex-wrap">
+                        <span class="text-xs bg-blue-100 text-blue-600 px-3 py-1 rounded-full">鑷劧鏅</span>
+                        <span class="text-xs bg-green-100 text-green-600 px-3 py-1 rounded-full">鍏嶈垂</span>
+                    </div>
+                </a>
+                
+                <!-- 鏅偣5 -->
+                <a href="notes.html" class="block bg-gradient-to-br from-light-beige to-white rounded-xl p-6 text-center shadow-lg hover:shadow-2xl transition-all duration-500 card-hover transform hover:-translate-y-2 relative overflow-hidden group">
+                    <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-palace-red to-stone-blue"></div>
+                    <div class="w-14 h-14 rounded-full bg-palace-red flex items-center justify-center text-white text-2xl font-bold mx-auto mb-4 shadow-lg group-hover:scale-110 transition-transform duration-300">5</div>
+                    <h3 class="font-bold text-xl text-stone-blue mb-2 group-hover:text-palace-red transition-colors duration-300">鎬荤粺搴?/h3>
+                    <div class="text-sm text-gray-600 mb-4">35鍏?/div>
+                    <div class="flex justify-center space-x-2 flex-wrap">
+                        <span class="text-xs bg-palace-red/10 text-palace-red px-3 py-1 rounded-full">鍘嗗彶浜烘枃</span>
+                        <span class="text-xs bg-blue-100 text-blue-600 px-3 py-1 rounded-full">瀛︾敓浼樻儬</span>
+                    </div>
+                </a>
+                
+                <!-- 鏅偣6 -->
+                <a href="notes.html" class="block bg-gradient-to-br from-light-beige to-white rounded-xl p-6 text-center shadow-lg hover:shadow-2xl transition-all duration-500 card-hover transform hover:-translate-y-2 relative overflow-hidden group">
+                    <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-stone-blue to-palace-red"></div>
+                    <div class="w-14 h-14 rounded-full bg-stone-blue flex items-center justify-center text-white text-2xl font-bold mx-auto mb-4 shadow-lg group-hover:scale-110 transition-transform duration-300">6</div>
+                    <h3 class="font-bold text-xl text-stone-blue mb-2 group-hover:text-palace-red transition-colors duration-300">鏄庡瓭闄?/h3>
+                    <div class="text-sm text-gray-600 mb-4">70鍏?/div>
+                    <div class="flex justify-center space-x-2 flex-wrap">
+                        <span class="text-xs bg-palace-red/10 text-palace-red px-3 py-1 rounded-full">鍘嗗彶浜烘枃</span>
+                        <span class="text-xs bg-blue-100 text-blue-600 px-3 py-1 rounded-full">瀛︾敓浼樻儬</span>
+                    </div>
+                </a>
+                
+                <!-- 鏅偣7 -->
+                <a href="notes.html" class="block bg-gradient-to-br from-light-beige to-white rounded-xl p-6 text-center shadow-lg hover:shadow-2xl transition-all duration-500 card-hover transform hover:-translate-y-2 relative overflow-hidden group">
+                    <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-stone-blue to-palace-red"></div>
+                    <div class="w-14 h-14 rounded-full bg-stone-blue flex items-center justify-center text-white text-2xl font-bold mx-auto mb-4 shadow-lg group-hover:scale-110 transition-transform duration-300">7</div>
+                    <h3 class="font-bold text-xl text-stone-blue mb-2 group-hover:text-palace-red transition-colors duration-300">绾㈠北鍔ㄧ墿鍥?/h3>
+                    <div class="text-sm text-gray-600 mb-4">30鍏?/div>
+                    <div class="flex justify-center space-x-2 flex-wrap">
+                        <span class="text-xs bg-green-100 text-green-600 px-3 py-1 rounded-full">鑷劧鏅</span>
+                        <span class="text-xs bg-yellow-100 text-yellow-600 px-3 py-1 rounded-full">浜插瓙鍙嬪ソ</span>
+                    </div>
+                </a>
+                
+                <!-- 鏅偣8 -->
+                <a href="notes.html" class="block bg-gradient-to-br from-light-beige to-white rounded-xl p-6 text-center shadow-lg hover:shadow-2xl transition-all duration-500 card-hover transform hover:-translate-y-2 relative overflow-hidden group">
+                    <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-stone-blue to-palace-red"></div>
+                    <div class="w-14 h-14 rounded-full bg-stone-blue flex items-center justify-center text-white text-2xl font-bold mx-auto mb-4 shadow-lg group-hover:scale-110 transition-transform duration-300">8</div>
+                    <h3 class="font-bold text-xl text-stone-blue mb-2 group-hover:text-palace-red transition-colors duration-300">鑰侀棬涓?/h3>
+                    <div class="text-sm text-gray-600 mb-4">鍏嶈垂</div>
+                    <div class="flex justify-center space-x-2 flex-wrap">
+                        <span class="text-xs bg-palace-red/10 text-palace-red px-3 py-1 rounded-full">鍘嗗彶浜烘枃</span>
+                        <span class="text-xs bg-yellow-100 text-yellow-600 px-3 py-1 rounded-full">缇庨琛楀尯</span>
+                    </div>
+                </a>
+                
+                <!-- 鏅偣9 -->
+                <a href="notes.html" class="block bg-gradient-to-br from-light-beige to-white rounded-xl p-6 text-center shadow-lg hover:shadow-2xl transition-all duration-500 card-hover transform hover:-translate-y-2 relative overflow-hidden group">
+                    <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-stone-blue to-palace-red"></div>
+                    <div class="w-14 h-14 rounded-full bg-stone-blue flex items-center justify-center text-white text-2xl font-bold mx-auto mb-4 shadow-lg group-hover:scale-110 transition-transform duration-300">9</div>
+                    <h3 class="font-bold text-xl text-stone-blue mb-2 group-hover:text-palace-red transition-colors duration-300">鏍栭湠灞?/h3>
+                    <div class="text-sm text-gray-600 mb-4">鍏嶈垂</div>
+                    <div class="flex justify-center space-x-2 flex-wrap">
+                        <span class="text-xs bg-green-100 text-green-600 px-3 py-1 rounded-full">鑷劧鏅</span>
+                        <span class="text-xs bg-green-100 text-green-600 px-3 py-1 rounded-full">鍏嶈垂</span>
+                    </div>
+                </a>
+                
+                <!-- 鏅偣10 -->
+                <a href="notes.html" class="block bg-gradient-to-br from-light-beige to-white rounded-xl p-6 text-center shadow-lg hover:shadow-2xl transition-all duration-500 card-hover transform hover:-translate-y-2 relative overflow-hidden group">
+                    <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-stone-blue to-palace-red"></div>
+                    <div class="w-14 h-14 rounded-full bg-stone-blue flex items-center justify-center text-white text-2xl font-bold mx-auto mb-4 shadow-lg group-hover:scale-110 transition-transform duration-300">10</div>
+                    <h3 class="font-bold text-xl text-stone-blue mb-2 group-hover:text-palace-red transition-colors duration-300">缇庨緞瀹?/h3>
+                    <div class="text-sm text-gray-600 mb-4">30鍏?/div>
+                    <div class="flex justify-center space-x-2 flex-wrap">
+                        <span class="text-xs bg-palace-red/10 text-palace-red px-3 py-1 rounded-full">鍘嗗彶浜烘枃</span>
+                        <span class="text-xs bg-blue-100 text-blue-600 px-3 py-1 rounded-full">瀛︾敓浼樻儬</span>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 鍗椾含鐗硅壊鏅偣 -->
+    <section id="attractions" class="py-24 bg-gradient-to-b from-white to-light-beige">
+        <div class="container mx-auto px-4">
+            <h2 class="text-4xl md:text-5xl font-kai text-center mb-16 text-stone-blue relative">
+                <span class="inline-block relative">
+                    鍗椾含鐗硅壊鏅偣
+                    <span class="absolute -bottom-3 left-1/2 transform -translate-x-1/2 w-32 h-1 bg-palace-red"></span>
+                </span>
+            </h2>
+            
+            <!-- 鍒嗙被绛涢€?-->
+            <div class="flex flex-wrap justify-center gap-3 md:gap-4 mb-16">
+                <button class="filter-btn px-6 py-3 bg-palace-red text-white rounded-full hover:bg-stone-blue transition-all duration-300 active shadow-lg hover:shadow-xl transform hover:-translate-y-1" data-filter="all">鍏ㄩ儴</button>
+                <button class="filter-btn px-6 py-3 bg-white text-daiwa-gray rounded-full hover:bg-palace-red hover:text-white transition-all duration-300 shadow-md hover:shadow-lg transform hover:-translate-y-1" data-filter="history">鍘嗗彶浜烘枃</button>
+                <button class="filter-btn px-6 py-3 bg-white text-daiwa-gray rounded-full hover:bg-palace-red hover:text-white transition-all duration-300 shadow-md hover:shadow-lg transform hover:-translate-y-1" data-filter="nature">鑷劧鏅</button>
+                <button class="filter-btn px-6 py-3 bg-white text-daiwa-gray rounded-full hover:bg-palace-red hover:text-white transition-all duration-300 shadow-md hover:shadow-lg transform hover:-translate-y-1" data-filter="city">鍩庡競浼戦棽</button>
+                <button class="filter-btn px-6 py-3 bg-white text-daiwa-gray rounded-full hover:bg-palace-red hover:text-white transition-all duration-300 shadow-md hover:shadow-lg transform hover:-translate-y-1" data-filter="food">缇庨琛楀尯</button>
+                <button class="filter-btn px-6 py-3 bg-white text-daiwa-gray rounded-full hover:bg-palace-red hover:text-white transition-all duration-300 shadow-md hover:shadow-lg transform hover:-translate-y-1" data-filter="family">浜插瓙鍙嬪ソ</button>
+                <button class="filter-btn px-6 py-3 bg-white text-daiwa-gray rounded-full hover:bg-palace-red hover:text-white transition-all duration-300 shadow-md hover:shadow-lg transform hover:-translate-y-1" data-filter="photo">鎷嶇収鎵撳崱</button>
+                <button class="filter-btn px-6 py-3 bg-white text-daiwa-gray rounded-full hover:bg-palace-red hover:text-white transition-all duration-300 shadow-md hover:shadow-lg transform hover:-translate-y-1" data-filter="free">鍏嶈垂鏅偣</button>
+                <button class="filter-btn px-6 py-3 bg-white text-daiwa-gray rounded-full hover:bg-palace-red hover:text-white transition-all duration-300 shadow-md hover:shadow-lg transform hover:-translate-y-1" data-filter="student">瀛︾敓浼樻儬</button>
+            </div>
+            
+            <!-- 鍦板浘鍖哄煙 -->
+            <div class="mb-16 bg-white rounded-2xl shadow-xl overflow-hidden transform hover:shadow-2xl transition-all duration-300">
+                <div class="p-6 bg-gradient-to-r from-stone-blue to-palace-red text-white flex justify-between items-center">
+                    <h3 class="font-bold text-xl md:text-2xl">鍗椾含鏅偣鍒嗗竷鍥?/h3>
+                    <span class="text-sm bg-white/20 px-3 py-1 rounded-full backdrop-blur-sm">鐐瑰嚮鏅偣鏌ョ湅璇︽儏</span>
+                </div>
+                <div class="h-96 relative overflow-hidden">
+                    <!-- 鍦板浘鍔犺浇鍔ㄧ敾 -->
+                    <div id="map-loading" class="absolute inset-0 bg-gradient-to-br from-light-beige to-white flex items-center justify-center z-10">
+                        <div class="text-center">
+                            <div class="inline-block animate-spin rounded-full h-16 w-16 border-t-4 border-b-4 border-palace-red mb-4"></div>
+                            <p class="text-gray-600 text-lg font-medium">鍦板浘鍔犺浇涓?..</p>
+                            <p class="text-sm text-gray-500 mt-2">鐐瑰嚮涓嬫柟鏅偣鍗＄墖鍙湪鍦板浘涓婂畾浣?/p>
+                        </div>
+                    </div>
+                    <!-- 鍦板浘灏嗛€氳繃JavaScript鍔ㄦ€佸姞杞?-->
+                    <div id="attractions-map" class="w-full h-full transition-opacity duration-500 opacity-0"></div>
+                    <!-- 鍦板浘鍥句緥 -->
+                    <div class="absolute bottom-4 right-4 bg-white bg-opacity-90 backdrop-blur-sm rounded-lg shadow-lg p-4 z-20">
+                        <h4 class="font-bold text-sm text-stone-blue mb-2">鏅偣鍥句緥</h4>
+                        <div class="space-y-2">
+                            <div class="flex items-center text-sm">
+                                <div class="w-3 h-3 rounded-full bg-palace-red mr-2"></div>
+                                <span>鍘嗗彶浜烘枃</span>
+                            </div>
+                            <div class="flex items-center text-sm">
+                                <div class="w-3 h-3 rounded-full bg-grass-green mr-2"></div>
+                                <span>鑷劧鏅</span>
+                            </div>
+                            <div class="flex items-center text-sm">
+                                <div class="w-3 h-3 rounded-full bg-stone-blue mr-2"></div>
+                                <span>鍩庡競浼戦棽</span>
+                            </div>
+                            <div class="flex items-center text-sm">
+                                <div class="w-3 h-3 rounded-full bg-warm-yellow mr-2"></div>
+                                <span>缇庨琛楀尯</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 鏅偣鍒楄〃 -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8" id="attractions-container">
+                <!-- 鏅偣灏嗛€氳繃JavaScript鍔ㄦ€佸姞杞?-->
+            </div>
+        </div>
+    </section>
+
+    <!-- 绮惧僵绗旇鍖?-->
+    <section id="notes" class="py-20 bg-white">
+        <div class="container mx-auto px-4">
+            <h2 class="text-4xl md:text-5xl font-kai text-center mb-16 text-stone-blue relative">
+                <span class="inline-block relative">
+                    鏈€杩戣鍗椾含娓稿缈荤儌鐨勭瑪璁?                    <span class="absolute -bottom-3 left-1/2 transform -translate-x-1/2 w-40 h-1 bg-palace-red"></span>
+                </span>
+            </h2>
+            
+            <!-- 绛涢€夊拰鎺掑簭鎺т欢 -->
+            <div class="flex flex-col md:flex-row justify-between items-center mb-12 p-6 bg-gradient-to-r from-light-beige to-white rounded-2xl shadow-lg">
+                <div class="flex flex-wrap gap-3 mb-6 md:mb-0">
+                    <button class="filter-btn px-6 py-3 bg-palace-red text-white rounded-full hover:bg-stone-blue transition-all duration-300 active shadow-lg hover:shadow-xl transform hover:-translate-y-1" data-filter="all">鍏ㄩ儴</button>
+                    <button class="filter-btn px-6 py-3 bg-white text-daiwa-gray rounded-full hover:bg-palace-red hover:text-white transition-all duration-300 shadow-md hover:shadow-lg transform hover:-translate-y-1" data-filter="浜插瓙鏀荤暐">浜插瓙鏀荤暐</button>
+                    <button class="filter-btn px-6 py-3 bg-white text-daiwa-gray rounded-full hover:bg-palace-red hover:text-white transition-all duration-300 shadow-md hover:shadow-lg transform hover:-translate-y-1" data-filter="閬垮潙鎸囧崡">閬垮潙鎸囧崡</button>
+                    <button class="filter-btn px-6 py-3 bg-white text-daiwa-gray rounded-full hover:bg-palace-red hover:text-white transition-all duration-300 shadow-md hover:shadow-lg transform hover:-translate-y-1" data-filter="璺嚎瑙勫垝">璺嚎瑙勫垝</button>
+                </div>
+                
+                <div class="flex items-center space-x-4 bg-white p-4 rounded-xl shadow-md">
+                    <span class="text-gray-700 font-medium">鎺掑簭:</span>
+                    <select id="sort-notes" class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-palace-red transition-all shadow-sm">
+                        <option value="default">榛樿</option>
+                        <option value="likes">鎸夌偣璧炴暟</option>
+                        <option value="bookmarks">鎸夋敹钘忔暟</option>
+                        <option value="newest">鏈€鏂?/option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" id="notes-container">
+                <!-- 绗旇1锛氱孩灞卞姩鐗╁洯鏀荤暐 -->
+                <div class="bg-white rounded-2xl overflow-hidden shadow-xl hover:shadow-2xl transition-all duration-500 card-hover transform hover:-translate-y-2">
+                    <div class="h-60 bg-cover bg-center transition-transform duration-700 hover:scale-110 rounded-t-2xl" style="background-image: url('./images/VCG211493359068.jpg'); background-position: center 40%;"></div>
+                    <div class="p-8">
+                        <span class="inline-block px-4 py-2 bg-purple-100 text-purple-600 text-xs rounded-full mb-4 shadow-sm">浜插瓙鏀荤暐</span>
+                        <h3 class="text-2xl font-bold text-stone-blue mb-4 hover:text-palace-red transition-colors duration-300">绾㈠北鍔ㄧ墿鍥?0鍏冪帺涓€澶╂敾鐣?/h3>
+                        <p class="text-gray-600 mb-6 line-clamp-3 leading-relaxed">
+                            鏃╀笂9鐐瑰墠鍒板崡闂紒鐩村鐔婄尗棣嗙湅鑺辫姳骞查キ锛?0鐐规湁鍠傞锛夛紝鐒跺悗浠庤檸灞辫蛋灏忚矾涓婄嫾璋凤紝浜哄皯娓呭噣銆備笅鍗?鐐归暱棰堥箍棣嗘湁璁茶В锛屽寳闂ㄥ嚭鍘诲氨鏄皬鍚冭锛屾鑺辩硶5鍏冧竴涓秴鍒掔畻锛?                        </p>
+                        <div class="flex justify-between items-center mb-6">
+                            <div class="flex items-center">
+                                <div class="w-12 h-12 rounded-full bg-stone-blue flex items-center justify-center text-white mr-4 shadow-lg">
+                                    <i class="fa fa-user text-xl"></i>
+                                </div>
+                                <div>
+                                    <span class="text-sm font-medium text-daiwa-gray">灏忕孩涔?@鍗椾含閬涘▋璁?/span>
+                                    <div class="text-xs text-gray-500">2024-04-15</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-6">
+                                <button class="flex items-center text-gray-400 hover:text-palace-red transition-colors duration-300">
+                                    <i class="fa fa-heart-o text-lg mr-2"></i> <span>2.1k</span>
+                                </button>
+                                <button class="flex items-center text-gray-400 hover:text-stone-blue transition-colors duration-300">
+                                    <i class="fa fa-bookmark-o text-lg mr-2"></i> <span>896</span>
+                                </button>
+                            </div>
+                        </div>
+                        <a href="https://www.xiaohongshu.com/search_result/64d2b9f9231c30c8b7a6?keyword=绾㈠北鍔ㄧ墿鍥敾鐣? 
+                           target="_blank" 
+                           class="inline-block w-full py-3 text-center bg-light-beige text-stone-blue rounded-xl hover:bg-palace-red hover:text-white transition-colors duration-500 font-bold transform hover:scale-105 shadow-md">
+                            鏌ョ湅灏忕孩涔﹀師鏂?<i class="fa fa-external-link ml-2"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- 绗旇2锛氬崡浜崥鐗╅櫌鏀荤暐 -->
+                <div class="bg-white rounded-2xl overflow-hidden shadow-xl hover:shadow-2xl transition-all duration-500 card-hover transform hover:-translate-y-2">
+                    <div class="h-60 bg-cover bg-center transition-transform duration-700 hover:scale-110 rounded-t-2xl" style="background-image: url('./images/VCG211453657089.jpg'); background-position: center 30%;"></div>
+                    <div class="p-8">
+                        <span class="inline-block px-4 py-2 bg-blue-100 text-blue-600 text-xs rounded-full mb-4 shadow-sm">閬垮潙鎸囧崡</span>
+                        <h3 class="text-2xl font-bold text-stone-blue mb-4 hover:text-palace-red transition-colors duration-300">鍗椾含鍗氱墿闄?灏忔椂楂樻晥閫涙硶</h3>
+                        <p class="text-gray-600 mb-6 line-clamp-3 leading-relaxed">
+                            鎻愬墠3澶╁湪鍏紬鍙烽绾︼紒鍏ュ彛宸﹁浆鍏堝啿姘戝浗棣嗭紙10鐐瑰墠娌′汉锛岀┛鏃楄鎷嶇収缁濅簡锛夛紝鍘嗗彶棣嗛噸鐐圭湅绔规灄涓冭搐鐮栫敾銆傚埆涔?0鍏冭瑙ｅ櫒锛屽井淇℃悳鈥滃崡浜崥鐗╅櫌鈥濇湁鍏嶈垂璇煶瀵艰锛屽嚭鍙ｆ枃鍒涘簵鐨勫啺绠辫创鍊煎緱涔般€?                        </p>
+                        <div class="flex justify-between items-center mb-6">
+                            <div class="flex items-center">
+                                <img src="https://p26-doubao-search-sign.byteimg.com/labis/12f84c5a4000ba230a7ff43795e3a543~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1766161780&x-signature=kQXCReY4jnRNdR6eM4aqBuf7cQk%3D" alt="鐢ㄦ埛澶村儚" class="w-12 h-12 rounded-full mr-4 object-cover shadow-lg">
+                                <div>
+                                    <span class="text-sm font-medium text-daiwa-gray">澶т紬鐐硅瘎 @鍗氱墿棣嗘帶</span>
+                                    <div class="text-xs text-gray-500">2024-03-28</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-6">
+                                <button class="flex items-center text-gray-400 hover:text-palace-red transition-colors duration-300">
+                                    <i class="fa fa-heart-o text-lg mr-2"></i> <span>1.5k</span>
+                                </button>
+                                <button class="flex items-center text-gray-400 hover:text-stone-blue transition-colors duration-300">
+                                    <i class="fa fa-bookmark-o text-lg mr-2"></i> <span>632</span>
+                                </button>
+                            </div>
+                        </div>
+                        <a href="https://www.dianping.com/note/7765423894" 
+                           target="_blank" 
+                           class="inline-block w-full py-3 text-center bg-light-beige text-stone-blue rounded-xl hover:bg-palace-red hover:text-white transition-colors duration-500 font-bold transform hover:scale-105 shadow-md">
+                            鏌ョ湅澶т紬鐐硅瘎鍘熸枃 <i class="fa fa-external-link ml-2"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- 绗旇3锛氶挓灞辨櫙鍖烘敾鐣?-->
+                <div class="bg-white rounded-2xl overflow-hidden shadow-xl hover:shadow-2xl transition-all duration-500 card-hover transform hover:-translate-y-2">
+                    <div class="h-60 bg-cover bg-center transition-transform duration-700 hover:scale-110 rounded-t-2xl" style="background-image: url('./images/VCG211391223004.jpg'); background-position: center 50%;"></div>
+                    <div class="p-8">
+                        <span class="inline-block px-4 py-2 bg-green-100 text-green-600 text-xs rounded-full mb-4 shadow-sm">璺嚎瑙勫垝</span>
+                        <h3 class="text-2xl font-bold text-stone-blue mb-4 hover:text-palace-red transition-colors duration-300">閽熷北鏅尯涓嶈蛋鍥炲ご璺敾鐣?/h3>
+                        <p class="text-gray-600 mb-6 line-clamp-3 leading-relaxed">
+                            鑷┚鍋滄鑺辫胺鍋滆溅鍦猴紒鍏堥€涙槑瀛濋櫟锛堢煶璞¤矾鎷嶇収鈫掓柟鍩庢槑妤硷級锛屽潗鏅尯灏忕伀杞﹀埌涓北闄碉紙392绾у彴闃舵參鎱㈢埇锛夛紝涓嬫潵姝ヨ10鍒嗛挓鍒伴煶涔愬彴鍠傜櫧楦斤紙10鍏冮ゲ鏂欙級锛屾渶鍚庢墦杞﹀幓缇庨緞瀹湅椤归摼鑸媿瑙嗚锛屽叏绋?灏忔椂鎼炲畾銆?                        </p>
+                        <div class="flex justify-between items-center mb-6">
+                            <div class="flex items-center">
+                                <img src="https://p3-doubao-search-sign.byteimg.com/pgc-image/bde144af93144e4bb89c37c99698ffb4~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1766161774&x-signature=hZQK6T3xSHSwO%2FdRLiVwlQAzX%2Bs%3D" alt="鐢ㄦ埛澶村儚" class="w-12 h-12 rounded-full mr-4 object-cover shadow-lg">
+                                <div>
+                                    <span class="text-sm font-medium text-daiwa-gray">鎶栭煶 @閲戦櫟寰掓钀?/span>
+                                    <div class="text-xs text-gray-500">2024-04-05</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-6">
+                                <button class="flex items-center text-gray-400 hover:text-palace-red transition-colors duration-300">
+                                    <i class="fa fa-heart-o text-lg mr-2"></i> <span>3.2k</span>
+                                </button>
+                                <button class="flex items-center text-gray-400 hover:text-stone-blue transition-colors duration-300">
+                                    <i class="fa fa-bookmark-o text-lg mr-2"></i> <span>1.2k</span>
+                                </button>
+                            </div>
+                        </div>
+                        <a href="https://www.douyin.com/video/7258364729156345867" 
+                           target="_blank" 
+                           class="inline-block w-full py-3 text-center bg-light-beige text-stone-blue rounded-xl hover:bg-palace-red hover:text-white transition-colors duration-500 font-bold transform hover:scale-105 shadow-md">
+                            鏌ョ湅鎶栭煶鍘熸枃 <i class="fa fa-external-link ml-2"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center mt-16">
+                <a href="notes.html" class="inline-block px-10 py-4 bg-palace-red text-white rounded-full hover:bg-stone-blue transition-all duration-500 font-bold transform hover:scale-105 shadow-xl hover:shadow-2xl text-lg">
+                    鏌ョ湅鏇村绗旇 <i class="fa fa-long-arrow-right ml-2"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 璺嚎瑙勫垝鍖?-->
+    <section id="routes" class="py-20 bg-gradient-to-b from-light-beige to-white">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl md:text-4xl font-kai text-center mb-12 text-stone-blue">绮鹃€夊崡浜父鐜╄矾绾?/h2>
+            
+            <!-- 鑷畾涔夎鍒掕〃鍗?-->
+            <div class="bg-white rounded-xl shadow-lg p-6 md:p-8 mb-12">
+                <h3 class="text-2xl font-bold mb-6 text-center text-stone-blue">瀹氬埗鎴戠殑琛岀▼</h3>
+                <form id="custom-route-form" class="space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- 鍑鸿澶╂暟 -->
+                        <div>
+                            <label class="block text-gray-700 font-bold mb-2" for="days">鍑鸿澶╂暟</label>
+                            <select id="days" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-palace-red transition-all">
+                                <option value="1">1鏃ユ父</option>
+                                <option value="2">2鏃ユ父</option>
+                                <option value="3">3鏃ユ父</option>
+                                <option value="4">4鏃ユ父</option>
+                                <option value="5">5鏃ユ父</option>
+                            </select>
+                        </div>
+                        
+                        <!-- 棰勭畻鑼冨洿 -->
+                        <div>
+                            <label class="block text-gray-700 font-bold mb-2" for="budget">棰勭畻鑼冨洿</label>
+                            <input type="number" id="budget" placeholder="璇疯緭鍏ラ绠楅噾棰濓紙鍏?浜猴級" min="0" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-palace-red transition-all">
+                            <p class="text-xs text-gray-500 mt-1">璇疯緭鍏ユ偍鐨勯绠楅噾棰濓紝濡傦細500</p>
+                        </div>
+                    </div>
+                    
+                    <!-- 鍏磋叮鏍囩 -->
+                    <div>
+                        <label class="block text-gray-700 font-bold mb-3">鍏磋叮鏍囩</label>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                            <label class="flex items-center p-3 bg-light-beige rounded-lg cursor-pointer hover:bg-palace-red/10 transition-colors">
+                                <input type="checkbox" class="mr-3 text-palace-red" value="history">
+                                <span>鍘嗗彶浜烘枃</span>
+                            </label>
+                            <label class="flex items-center p-3 bg-light-beige rounded-lg cursor-pointer hover:bg-palace-red/10 transition-colors">
+                                <input type="checkbox" class="mr-3 text-palace-red" value="nature">
+                                <span>鑷劧鏅</span>
+                            </label>
+                            <label class="flex items-center p-3 bg-light-beige rounded-lg cursor-pointer hover:bg-palace-red/10 transition-colors">
+                                <input type="checkbox" class="mr-3 text-palace-red" value="city">
+                                <span>鍩庡競浼戦棽</span>
+                            </label>
+                            <label class="flex items-center p-3 bg-light-beige rounded-lg cursor-pointer hover:bg-palace-red/10 transition-colors">
+                                <input type="checkbox" class="mr-3 text-palace-red" value="food">
+                                <span>缇庨琛楀尯</span>
+                            </label>
+                            <label class="flex items-center p-3 bg-light-beige rounded-lg cursor-pointer hover:bg-palace-red/10 transition-colors">
+                                <input type="checkbox" class="mr-3 text-palace-red" value="free">
+                                <span>鍏嶈垂鏅偣</span>
+                            </label>
+                            <label class="flex items-center p-3 bg-light-beige rounded-lg cursor-pointer hover:bg-palace-red/10 transition-colors">
+                                <input type="checkbox" class="mr-3 text-palace-red" value="student">
+                                <span>瀛︾敓浼樻儬</span>
+                            </label>
+                            <label class="flex items-center p-3 bg-light-beige rounded-lg cursor-pointer hover:bg-palace-red/10 transition-colors">
+                                <input type="checkbox" class="mr-3 text-palace-red" value="family">
+                                <span>浜插瓙鍙嬪ソ</span>
+                            </label>
+                            <label class="flex items-center p-3 bg-light-beige rounded-lg cursor-pointer hover:bg-palace-red/10 transition-colors">
+                                <input type="checkbox" class="mr-3 text-palace-red" value="photo">
+                                <span>鎷嶇収鎵撳崱</span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <!-- 鐗规畩闇€姹?-->
+                    <div>
+                        <label class="block text-gray-700 font-bold mb-2" for="special-needs">鐗规畩闇€姹?/label>
+                        <textarea id="special-needs" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-palace-red transition-all" rows="3" placeholder="濡傦細涓嶇埇灞便€侀渶瑕佹棤闅滅璁炬柦銆佺礌椋熷亸濂界瓑"></textarea>
+                    </div>
+                    
+                    <!-- 鎻愪氦鎸夐挳 -->
+                    <div class="text-center">
+                        <button type="submit" class="px-10 py-3 bg-palace-red text-white rounded-full hover:bg-stone-blue transition-all duration-300 font-bold mr-4 transform hover:scale-105 shadow-lg hover:shadow-xl">
+                            鐢熸垚鎴戠殑琛岀▼ <i class="fa fa-magic ml-2"></i>
+                        </button>
+                        <button type="button" id="reset-form" class="px-10 py-3 bg-stone-blue text-white rounded-full hover:bg-palace-red transition-all duration-300 font-bold transform hover:scale-105 shadow-lg hover:shadow-xl">
+                            閲嶆柊寮€濮?<i class="fa fa-refresh ml-2"></i>
+                        </button>
+                    </div>
+                </form>
+            </div>
+            
+            <!-- 绀轰緥琛岀▼灞曠ず鍖哄煙 -->
+            <div id="sample-routes" class="mb-12">
+                <h3 class="text-2xl font-bold mb-8 text-center text-stone-blue">绀轰緥琛岀▼</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <!-- 璺嚎1锛氱粡鍏?鏃ユ父 -->
+                    <div class="bg-white rounded-xl overflow-hidden shadow-lg card-hover">
+                        <div class="p-6 border-b border-gray-100 bg-gradient-to-r from-palace-red/10 to-white">
+                            <h3 class="text-2xl font-bold flex items-center text-stone-blue">
+                                <span class="w-10 h-10 rounded-full bg-palace-red text-white flex items-center justify-center mr-3 text-lg">3</span>
+                                鍗椾含缁忓吀3鏃ユ父
+                            </h3>
+                            <p class="text-gray-500 mt-2">瑕嗙洊鏍稿績鏅偣锛屾劅鍙楀叚鏈濆彜閮介瓍鍔?/p>
+                        </div>
+                        <div class="p-6">
+                            <!-- 绗竴澶?-->
+                            <div class="mb-6">
+                                <h4 class="font-bold text-lg text-palace-red mb-3 flex items-center">
+                                    <i class="fa fa-calendar-check-o mr-2"></i> Day 1锛氬巻鍙叉枃鍖栫嚎
+                                </h4>
+                                <ul class="space-y-3">
+                                    <li class="flex items-start">
+                                        <span class="text-palace-red mr-3 mt-1"><i class="fa fa-map-marker"></i></span>
+                                        <div>
+                                            <strong>涓婂崍锛?/strong>涓北闄碉紙鍏嶈垂锛岄渶棰勭害锛夆啋 闊充箰鍙帮紙10鍏冿級鍠傜櫧楦?                                        </div>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <span class="text-palace-red mr-3 mt-1"><i class="fa fa-cutlery"></i></span>
+                                        <div>
+                                            <strong>涓崍锛?/strong>闄靛洯璺ⅶ妗愰鍘咃紙缇庨緞绮ュ繀鐐癸級
+                                        </div>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <span class="text-palace-red mr-3 mt-1"><i class="fa fa-map-marker"></i></span>
+                                        <div>
+                                            <strong>涓嬪崍锛?/strong>鏄庡瓭闄碉紙70鍏冿級鈫?鐭宠薄璺媿鐓?                                        </div>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <span class="text-palace-red mr-3 mt-1"><i class="fa fa-moon-o"></i></span>
+                                        <div>
+                                            <strong>鏅氫笂锛?/strong>鏂拌鍙ｅ晢鍦堟櫄椁?閫涜
+                                        </div>
+                                    </li>
+                                </ul>
+                            </div>
+                            
+                            <!-- 绗簩澶?-->
+                            <div class="mb-6">
+                                <h4 class="font-bold text-lg text-palace-red mb-3 flex items-center">
+                                    <i class="fa fa-calendar-check-o mr-2"></i> Day 2锛氭皯鍥介鎯呯嚎
+                                </h4>
+                                <ul class="space-y-3">
+                                    <li class="flex items-start">
+                                        <span class="text-palace-red mr-3 mt-1"><i class="fa fa-map-marker"></i></span>
+                                        <div>
+                                            <strong>涓婂崍锛?/strong>鎬荤粺搴滐紙35鍏冿級鈫?姹熷畞缁囬€犲崥鐗╅
+                                        </div>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <span class="text-palace-red mr-3 mt-1"><i class="fa fa-cutlery"></i></span>
+                                        <div>
+                                            <strong>涓崍锛?/strong>鑰侀棬涓滃皬鍚冿紙钂嬫湁璁伴攨璐淬€侀檰姘忔鑺辩硶锛?                                        </div>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <span class="text-palace-red mr-3 mt-1"><i class="fa fa-map-marker"></i></span>
+                                        <div>
+                                            <strong>涓嬪崍锛?/strong>涓崕闂ㄧ摦鍩庯紙50鍏冿級鈫?鑰侀棬涓滃巻鍙茶鍖?                                        </div>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <span class="text-palace-red mr-3 mt-1"><i class="fa fa-moon-o"></i></span>
+                                        <div>
+                                            <strong>鏅氫笂锛?/strong>绉︽樊娌虫父鑸癸紙140鍏冿級+ 澶瓙搴欏鏅?                                        </div>
+                                    </li>
+                                </ul>
+                            </div>
+                            
+                            <!-- 绗笁澶?-->
+                            <div>
+                                <h4 class="font-bold text-lg text-palace-red mb-3 flex items-center">
+                                    <i class="fa fa-calendar-check-o mr-2"></i> Day 3锛氳嚜鐒朵紤闂茬嚎
+                                </h4>
+                                <ul class="space-y-3">
+                                    <li class="flex items-start">
+                                        <span class="text-palace-red mr-3 mt-1"><i class="fa fa-map-marker"></i></span>
+                                        <div>
+                                            <strong>涓婂崍锛?/strong>鐜勬婀栵紙鍏嶈垂锛夐獞琛岀幆婀?鈫?楦￠福瀵猴紙10鍏冿級
+                                        </div>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <span class="text-palace-red mr-3 mt-1"><i class="fa fa-cutlery"></i></span>
+                                        <div>
+                                            <strong>涓崍锛?/strong>绉戝贩缇庨琛楋紙璁搁樋濮ㄧ硶鍥㈠簵锛?                                        </div>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <span class="text-palace-red mr-3 mt-1"><i class="fa fa-map-marker"></i></span>
+                                        <div>
+                                            <strong>涓嬪崍锛?/strong>棰愬拰璺皯鍥藉叕棣嗗尯 鈫?鍏堥攱涔﹀簵锛堜簲鍙板北搴楋級
+                                        </div>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="p-6 bg-light-beige flex justify-between items-center rounded-b-xl">
+                            <div>
+                                <span class="text-gray-500">棰勭畻鍙傝€冿細</span>
+                                <span class="font-bold text-palace-red text-lg">楼600-800/浜?/span>
+                            </div>
+                            <a href="#" class="text-stone-blue hover:text-palace-red transition-colors font-bold flex items-center">
+                                涓嬭浇瀹屾暣琛岀▼ <i class="fa fa-download ml-1"></i>
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <!-- 璺嚎2锛氭枃鑹哄皬浼?鏃ユ父 -->
+                    <div class="bg-white rounded-xl overflow-hidden shadow-lg card-hover">
+                        <div class="p-6 border-b border-gray-100 bg-gradient-to-r from-stone-blue/10 to-white">
+                            <h3 class="text-2xl font-bold flex items-center text-stone-blue">
+                                <span class="w-10 h-10 rounded-full bg-stone-blue text-white flex items-center justify-center mr-3 text-lg">2</span>
+                                鏂囪壓灏忎紬2鏃ユ父
+                            </h3>
+                            <p class="text-gray-500 mt-2">閬垮紑浜烘疆锛屽彂鐜板崡浜殑鏂囪壓涓€闈?/p>
+                        </div>
+                        <div class="p-6">
+                            <!-- 绗竴澶?-->
+                            <div class="mb-6">
+                                <h4 class="font-bold text-lg text-stone-blue mb-3 flex items-center">
+                                    <i class="fa fa-calendar-check-o mr-2"></i> Day 1锛氳€佸煄鐑熺伀绾?                                </h4>
+                                <ul class="space-y-3">
+                                    <li class="flex items-start">
+                                        <span class="text-stone-blue mr-3 mt-1"><i class="fa fa-map-marker"></i></span>
+                                        <div>
+                                            <strong>涓婂崍锛?/strong>鑰侀棬涓滀笁鏉¤惀 鈫?鑺ュ瓙鍥紙30鍏冿級
+                                        </div>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <span class="text-stone-blue mr-3 mt-1"><i class="fa fa-cutlery"></i></span>
+                                        <div>
+                                            <strong>涓崍锛?/strong>鑰侀棬涓?灏忔綐璁伴腑琛€绮変笣"
+                                        </div>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <span class="text-stone-blue mr-3 mt-1"><i class="fa fa-map-marker"></i></span>
+                                        <div>
+                                            <strong>涓嬪崍锛?/strong>鎰氬洯锛?0鍏冿級鈫?鑳″鑺卞洯
+                                        </div>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <span class="text-stone-blue mr-3 mt-1"><i class="fa fa-moon-o"></i></span>
+                                        <div>
+                                            <strong>鏅氫笂锛?/strong>鍗楁箹灏忓尯锛堥噾闄甸浮铔嬫眽鍫°€佸崡婀栭腑琛€绮変笣锛?                                        </div>
+                                    </li>
+                                </ul>
+                            </div>
+                            
+                            <!-- 绗簩澶?-->
+                            <div>
+                                <h4 class="font-bold text-lg text-stone-blue mb-3 flex items-center">
+                                    <i class="fa fa-calendar-check-o mr-2"></i> Day 2锛氭枃鑹烘墦鍗＄嚎
+                                </h4>
+                                <ul class="space-y-3">
+                                    <li class="flex items-start">
+                                        <span class="text-stone-blue mr-3 mt-1"><i class="fa fa-map-marker"></i></span>
+                                        <div>
+                                            <strong>涓婂崍锛?/strong>鍥涙柟褰撲唬缇庢湳棣嗭紙80鍏冿級鈫?浣涙墜婀?                                        </div>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <span class="text-stone-blue mr-3 mt-1"><i class="fa fa-cutlery"></i></span>
+                                        <div>
+                                            <strong>涓崍锛?/strong>娴﹀彛鐏溅绔欓檮杩?宸﹀笀鍌呮鑺辩硶"
+                                        </div>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <span class="text-stone-blue mr-3 mt-1"><i class="fa fa-map-marker"></i></span>
+                                        <div>
+                                            <strong>涓嬪崍锛?/strong>棰愬拰璺皯鍥介 鈫?鍥界珛缇庢湳闄堝垪棣?                                        </div>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <span class="text-stone-blue mr-3 mt-1"><i class="fa fa-moon-o"></i></span>
+                                        <div>
+                                            <strong>鏅氫笂锛?/strong>1912琛楀尯澶滄櫙 鈫?娓呭惂灏忓潗
+                                        </div>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="p-6 bg-light-beige flex justify-between items-center rounded-b-xl">
+                            <div>
+                                <span class="text-gray-500">棰勭畻鍙傝€冿細</span>
+                                <span class="font-bold text-stone-blue text-lg">楼400-600/浜?/span>
+                            </div>
+                            <a href="#" class="text-stone-blue hover:text-palace-red transition-colors font-bold flex items-center">
+                                涓嬭浇瀹屾暣琛岀▼ <i class="fa fa-download ml-1"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 鍏充簬鎴戜滑 -->
+    <section id="about" class="py-20 bg-white">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl md:text-4xl font-kai text-center mb-12 text-stone-blue">鍏充簬閲戦櫟鏈</h2>
+            
+            <div class="max-w-3xl mx-auto text-center">
+                <div class="w-24 h-24 bg-gradient-to-br from-palace-red to-stone-blue rounded-full flex items-center justify-center mx-auto mb-8 shadow-lg">
+                    <i class="fa fa-book text-white text-4xl"></i>
+                </div>
+                <p class="text-lg mb-6 text-gray-700 leading-relaxed">閲戦櫟鏈鏄敱娌虫捣澶у瀛︾敓鍒涘缓鐨勫崡浜父鏀荤暐骞冲彴锛岃仛鐒︾湡瀹炴湁鐢ㄧ殑鏈湴淇℃伅锛屽府浣犻伩寮€缃戠孩闄烽槺锛屽彂鐜板崡浜殑鐪熸榄呭姏銆?/p>
+                <p class="text-lg mb-8 text-gray-700 leading-relaxed">鎵€鏈夌瑪璁板潎鏉ヨ嚜灏忕孩涔︺€佸ぇ浼楃偣璇勭瓑骞冲彴鐨勭湡瀹炵敤鎴峰垎浜紝宸茶幏寰楁巿鏉冩垨鏍囨敞鏉ユ簮锛屽闇€鏌ョ湅瀹屾暣鍐呭鍙偣鍑诲師鏂囬摼鎺ャ€?/p>
+                <div class="flex justify-center space-x-6">
+                    <a href="#" class="w-12 h-12 rounded-full bg-palace-red text-white flex items-center justify-center hover:bg-stone-blue transition-all duration-300 transform hover:scale-110 shadow-lg">
+                        <i class="fa fa-weibo text-xl"></i>
+                    </a>
+                    <a href="#" class="w-12 h-12 rounded-full bg-palace-red text-white flex items-center justify-center hover:bg-stone-blue transition-all duration-300 transform hover:scale-110 shadow-lg">
+                        <i class="fa fa-wechat text-xl"></i>
+                    </a>
+                    <a href="#" class="w-12 h-12 rounded-full bg-palace-red text-white flex items-center justify-center hover:bg-stone-blue transition-all duration-300 transform hover:scale-110 shadow-lg">
+                        <i class="fa fa-envelope text-xl"></i>
+                    </a>
+                    <a href="#" class="w-12 h-12 rounded-full bg-palace-red text-white flex items-center justify-center hover:bg-stone-blue transition-all duration-300 transform hover:scale-110 shadow-lg">
+                        <i class="fa fa-instagram text-xl"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 椤佃剼 -->
+    <footer class="bg-stone-blue text-white py-12">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <!-- 鍝佺墝淇℃伅 -->
+                <div>
+                    <h3 class="text-2xl font-kai mb-4">閲戦櫟鏈</h3>
+                    <p class="text-gray-300 mb-4">鐢熶簬瑗垮悍璺紝鎳傚崡浜紝鏇存噦浣犵殑鍑鸿</p>
+                    <div class="flex space-x-3">
+                        <a href="#" class="text-gray-300 hover:text-white transition-colors">
+                            <i class="fa fa-weibo text-lg"></i>
+                        </a>
+                        <a href="#" class="text-gray-300 hover:text-white transition-colors">
+                            <i class="fa fa-wechat text-lg"></i>
+                        </a>
+                        <a href="#" class="text-gray-300 hover:text-white transition-colors">
+                            <i class="fa fa-envelope text-lg"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- 蹇€熼摼鎺?-->
+                <div>
+                    <h4 class="font-bold mb-4 text-lg">蹇€熼摼鎺?/h4>
+                    <ul class="space-y-3">
+                        <li><a href="index.html" class="text-gray-300 hover:text-white transition-colors">棣栭〉</a></li>
+                        <li><a href="index.html#attractions" class="text-gray-300 hover:text-white transition-colors">鏅偣鎸囧崡</a></li>
+                        <li><a href="index.html#notes" class="text-gray-300 hover:text-white transition-colors">绮惧僵绗旇</a></li>
+                        <li><a href="index.html#routes" class="text-gray-300 hover:text-white transition-colors">璺嚎瑙勫垝</a></li>
+                        <li><a href="index.html#about" class="text-gray-300 hover:text-white transition-colors">鍏充簬鎴戜滑</a></li>
+                    </ul>
+                </div>
+                
+                <!-- 瀹樻柟閾炬帴 -->
+                <div>
+                    <h4 class="font-bold mb-4 text-lg">瀹樻柟閾炬帴</h4>
+                    <ul class="space-y-3">
+                        <li><a href="http://wlj.nanjing.gov.cn" target="_blank" class="text-gray-300 hover:text-white transition-colors">鍗椾含鏂囨梾灞€瀹樼綉</a></li>
+                        <li><a href="https://www.njmuseum.org.cn" target="_blank" class="text-gray-300 hover:text-white transition-colors">鍗椾含鍗氱墿闄?/a></li>
+                        <li><a href="https://www.zschina.org.cn" target="_blank" class="text-gray-300 hover:text-white transition-colors">閽熷北椋庢櫙鍖?/a></li>
+                        <li><a href="https://www.nj.gov.cn" target="_blank" class="text-gray-300 hover:text-white transition-colors">鍗椾含甯傛斂搴?/a></li>
+                    </ul>
+                </div>
+                
+                <!-- 鑱旂郴鎴戜滑 -->
+                <div>
+                    <h4 class="font-bold mb-4 text-lg">鑱旂郴鎴戜滑</h4>
+                    <ul class="space-y-3">
+                        <li class="flex items-start">
+                            <i class="fa fa-envelope mr-3 mt-1 text-gray-300"></i>
+                            <span class="text-gray-300">contact@jinlingnote.com</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fa fa-map-marker mr-3 mt-1 text-gray-300"></i>
+                            <span class="text-gray-300">鍗椾含甯傞紦妤煎尯瑗垮悍璺?鍙?/span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fa fa-phone mr-3 mt-1 text-gray-300"></i>
+                            <span class="text-gray-300">123-4567-8910</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- 鐗堟潈淇℃伅 -->
+            <div class="border-t border-gray-700 mt-10 pt-6 text-center text-gray-400">
+                <p>漏 2024 閲戦櫟鏈 - 鍗椾含鏃呮父鏀荤暐 | 淇濈暀鎵€鏈夋潈鍒?/p>
+                <p class="text-sm mt-2">璁捐鍒朵綔锛氭渤娴峰ぇ瀛﹂噾闄垫湱璁板洟闃?/p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 寮曞叆澶栭儴JavaScript鏂囦欢 -->
+    <script src="./js/scripts.js"></script>
+</body>
+</html>

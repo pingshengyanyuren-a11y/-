@@ -12,7 +12,7 @@
     "sqlite3",
     "json-parser"
   ],
-  "model": "gpt-4",
+  "model": "local",
   "parameters": {
     "database_path": "data/notes.db",
     "json_path": "data/notes.json",

@@ -15,7 +15,7 @@
     "image-quality-check",
     "link-validation"
   ],
-  "model": "gpt-4",
+  "model": "local",
   "parameters": {
     "confidence_threshold": 0.8,
     "timeout": 120,

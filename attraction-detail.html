@@ -32,6 +32,8 @@
     </script>
     <!-- 引入外部CSS文件 -->
     <link href="./css/styles.css" rel="stylesheet">
+    <!-- 引入腾讯地图JavaScript SDK -->
+    <script src="https://map.qq.com/api/js?v=2.exp&key=OB4BZ-D4W3U-B7VVO-4PJWW-6TKDJ-WPB77"></script>
     <!-- 动画样式 -->
     <style>
         @keyframes fadeIn {
@@ -228,6 +230,16 @@
         </div>
     </footer>
 
+    <!-- 地图模态框 -->
+    <div id="map-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center">
+        <div class="bg-white rounded-lg shadow-2xl w-full max-w-4xl h-3/4 relative">
+            <button id="close-map" class="absolute top-4 right-4 text-gray-500 hover:text-red-500 text-2xl z-10">
+                <i class="fa fa-times"></i>
+            </button>
+            <div id="map-container" class="w-full h-full"></div>
+        </div>
+    </div>
+
     <!-- JavaScript -->
     <script>
         // 导航栏滚动效果
@@ -346,8 +358,113 @@
             }
         }
 
-        // 页面加载完成后加载景点数据
-        window.addEventListener('DOMContentLoaded', loadAttractionData);
+        // 地图功能实现
+        function initMap() {
+            // 获取查看地图按钮
+            const viewMapBtn = document.querySelector('button:nth-of-type(3)');
+            const mapModal = document.getElementById('map-modal');
+            const closeMapBtn = document.getElementById('close-map');
+            const mapContainer = document.getElementById('map-container');
+            
+            let map = null;
+            let marker = null;
+            
+            // 点击查看地图按钮
+            if (viewMapBtn) {
+                viewMapBtn.addEventListener('click', function() {
+                    mapModal.classList.remove('hidden');
+                    
+                    // 如果地图尚未初始化，初始化地图
+                    if (!map) {
+                        initQQMap();
+                    }
+                });
+            }
+            
+            // 点击关闭按钮
+            if (closeMapBtn) {
+                closeMapBtn.addEventListener('click', function() {
+                    mapModal.classList.add('hidden');
+                });
+            }
+            
+            // 点击模态框背景关闭
+            if (mapModal) {
+                mapModal.addEventListener('click', function(e) {
+                    if (e.target === mapModal) {
+                        mapModal.classList.add('hidden');
+                    }
+                });
+            }
+            
+            // 初始化腾讯地图
+            function initQQMap() {
+                // 创建地图实例
+                map = new qq.maps.Map(mapContainer, {
+                    center: new qq.maps.LatLng(32.0603, 118.7969), // 南京默认坐标
+                    zoom: 15,
+                    mapTypeId: qq.maps.MapTypeId.ROADMAP,
+                    zoomControlOptions: {
+                        position: qq.maps.ControlPosition.RIGHT_BOTTOM
+                    },
+                    scaleControl: true,
+                    scaleControlOptions: {
+                        position: qq.maps.ControlPosition.BOTTOM_LEFT
+                    }
+                });
+                
+                // 获取景点信息
+                const attractionName = document.getElementById('attraction-name').textContent;
+                const address = document.getElementById('attraction-address').textContent;
+                
+                // 使用腾讯地图的地理编码服务将地址转换为坐标
+                const geocoder = new qq.maps.Geocoder({
+                    complete: function(result) {
+                        if (result.detail.location) {
+                            // 获取坐标
+                            const location = result.detail.location;
+                            
+                            // 设置地图中心点
+                            map.setCenter(location);
+                            
+                            // 创建标记
+                            marker = new qq.maps.Marker({
+                                position: location,
+                                map: map,
+                                title: attractionName
+                            });
+                            
+                            // 创建信息窗口
+                            const infoWindow = new qq.maps.InfoWindow({
+                                content: `<div style="padding: 10px;"><strong>${attractionName}</strong><p>${address}</p></div>`
+                            });
+                            
+                            // 打开信息窗口
+                            infoWindow.open(map, marker);
+                            
+                            // 点击标记时显示信息窗口
+                            qq.maps.event.addListener(marker, 'click', function() {
+                                infoWindow.open(map, marker);
+                            });
+                        } else {
+                            console.error('根据地址获取经纬度失败:', result);
+                            alert('无法获取景点位置，请稍后重试');
+                        }
+                    }
+                });
+                
+                // 发起地理编码请求
+                geocoder.getLocation(address);
+            }
+        }
+
+        // 页面加载完成后加载景点数据和初始化地图功能
+        window.addEventListener('DOMContentLoaded', async function() {
+            // 先加载景点数据
+            await loadAttractionData();
+            // 数据加载完成后初始化地图功能
+            initMap();
+        });
     </script>
 </body>
 </html>

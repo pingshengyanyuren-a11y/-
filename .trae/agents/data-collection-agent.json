@@ -14,7 +14,7 @@
     "data-extraction",
     "json-formatter"
   ],
-  "model": "gpt-4",
+  "model": "local",
   "parameters": {
     "max_results": 100,
     "timeout": 300,

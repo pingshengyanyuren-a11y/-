@@ -1,0 +1,150 @@
+﻿// 瀵艰埅鏍忔粴鍔ㄦ晥鏋?window.addEventListener('scroll', function() {
+    const navbar = document.getElementById('navbar');
+    if (window.scrollY > 50) {
+        navbar.classList.add('bg-sky-blue', 'bg-opacity-95', 'shadow-md');
+    } else {
+        navbar.classList.remove('shadow-md');
+    }
+});
+
+// 绉诲姩绔彍鍗曞垏鎹?document.getElementById('menu-toggle').addEventListener('click', function() {
+    const mobileMenu = document.getElementById('mobile-menu');
+    mobileMenu.classList.toggle('hidden');
+});
+
+// 杞挱鍥惧姛鑳?- 鍙湁鍦ㄨ疆鎾浘鍏冪礌瀛樺湪鏃舵墠鍒濆鍖?const carousel = document.getElementById('carousel');
+if (carousel) {
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.carousel-item');
+    const dots = document.querySelectorAll('.carousel-dot');
+    const totalSlides = slides.length;
+    let slideInterval;
+    let isPlaying = true;
+    
+    function showSlide(index) {
+        // 纭繚绱㈠紩鍦ㄦ湁鏁堣寖鍥村唴
+        if (index >= totalSlides) index = 0;
+        if (index < 0) index = totalSlides - 1;
+        
+        // 涓哄綋鍓嶅够鐏墖娣诲姞鍑哄満鍔ㄧ敾
+        slides[currentSlide].classList.remove('opacity-100', 'translate-x-0');
+        slides[currentSlide].classList.add('opacity-0', 'translate-x-full');
+        
+        // 涓烘柊骞荤伅鐗囪缃垵濮嬩綅缃?        slides[index].classList.remove('opacity-0', 'translate-x-full');
+        slides[index].classList.add('opacity-100', 'translate-x-0');
+        
+        currentSlide = index;
+        
+        // 鏇存柊鎸囩ず鍣?        dots.forEach((dot, i) => {
+            if (i === index) {
+                dot.classList.remove('bg-opacity-50');
+                dot.classList.add('bg-opacity-100');
+            } else {
+                dot.classList.remove('bg-opacity-100');
+                dot.classList.add('bg-opacity-50');
+            }
+        });
+    }
+    
+    // 鍒囨崲鍒颁笅涓€寮犲够鐏墖
+    function nextSlide() {
+        let nextSlide = (currentSlide + 1) % totalSlides;
+        showSlide(nextSlide);
+        resetAutoSlide(); // 閲嶇疆鑷姩杞挱
+    }
+    
+    // 鍒囨崲鍒颁笂涓€寮犲够鐏墖
+    function prevSlide() {
+        let prevSlide = (currentSlide - 1 + totalSlides) % totalSlides;
+        showSlide(prevSlide);
+        resetAutoSlide(); // 閲嶇疆鑷姩杞挱
+    }
+    
+    // 寮€濮嬭嚜鍔ㄨ疆鎾?    function startAutoSlide() {
+        if (!isPlaying) {
+            slideInterval = setInterval(() => {
+                nextSlide();
+            }, 5000);
+            isPlaying = true;
+        }
+    }
+    
+    // 鍋滄鑷姩杞挱
+    function stopAutoSlide() {
+        if (isPlaying) {
+            clearInterval(slideInterval);
+            isPlaying = false;
+        }
+    }
+    
+    // 閲嶇疆鑷姩杞挱璁℃椂鍣?    function resetAutoSlide() {
+        stopAutoSlide();
+        startAutoSlide();
+    }
+    
+    // 鍒囨崲鎾斁/鏆傚仠鐘舵€?    function togglePlayPause() {
+        const playPauseBtn = document.getElementById('play-pause');
+        const icon = playPauseBtn.querySelector('i');
+        
+        if (isPlaying) {
+            stopAutoSlide();
+            icon.classList.remove('fa-pause');
+            icon.classList.add('fa-play');
+        } else {
+            startAutoSlide();
+            icon.classList.remove('fa-play');
+            icon.classList.add('fa-pause');
+        }
+    }
+    
+    // 鍒濆鍚姩鑷姩杞挱
+    startAutoSlide();
+    
+    // 娣诲姞宸﹀彸绠ご鎺у埗
+    const nextSlideBtn = document.getElementById('next-slide');
+    const prevSlideBtn = document.getElementById('prev-slide');
+    if (nextSlideBtn && prevSlideBtn) {
+        nextSlideBtn.addEventListener('click', nextSlide);
+        prevSlideBtn.addEventListener('click', prevSlide);
+    }
+    
+    // 娣诲姞鏆傚仠/鎾斁鎸夐挳鎺у埗
+    const playPauseBtn = document.getElementById('play-pause');
+    if (playPauseBtn) {
+        playPauseBtn.addEventListener('click', togglePlayPause);
+    }
+    
+    // 娣诲姞dots鐐瑰嚮浜嬩欢
+    if (dots.length > 0) {
+        dots.forEach((dot, index) => {
+            dot.addEventListener('click', () => {
+                showSlide(index);
+                resetAutoSlide(); // 閲嶇疆鑷姩杞挱
+            });
+        });
+    }
+    
+    // 榧犳爣鎮仠鏃舵殏鍋滆疆鎾?    carousel.addEventListener('mouseenter', stopAutoSlide);
+    carousel.addEventListener('mouseleave', startAutoSlide);
+}
+
+
+
+// 骞虫粦婊氬姩
+document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', function (e) {
+        e.preventDefault();
+        const targetId = this.getAttribute('href');
+        if (targetId === '#') return;
+        
+        const targetElement = document.querySelector(targetId);
+        if (targetElement) {
+            window.scrollTo({
+                top: targetElement.offsetTop - 80,
+                behavior: 'smooth'
+            });
+            document.getElementById('mobile-menu').classList.add('hidden');
+        }
+    });
+});
+

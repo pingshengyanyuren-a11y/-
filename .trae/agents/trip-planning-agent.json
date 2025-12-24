@@ -17,7 +17,7 @@
     "budget-calculation",
     "pdf-generator"
   ],
-  "model": "gpt-4",
+  "model": "local",
   "parameters": {
     "max_days": 7,
     "budget_ranges": {
