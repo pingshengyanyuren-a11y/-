@@ -52,35 +52,35 @@
     <!-- 导航栏 -->
     <header id="navbar" class="fixed w-full z-50 bg-white/90 backdrop-blur-md shadow-md">
         <div class="container mx-auto px-4 py-3 flex justify-between items-center">
-            <h1 class="text-3xl md:text-4xl font-kai text-stone-blue font-bold tracking-wider">金陵札记</h1>
-            <nav class="hidden md:flex space-x-8">
+            <h1 class="text-2xl md:text-4xl font-kai text-stone-blue font-bold tracking-wider">金陵札记</h1>
+            <nav class="flex space-x-4 md:space-x-8">
                 <a href="index.html"
-                    class="text-stone-blue hover:text-palace-red transition-all duration-300 font-semibold">返回首页</a>
-                <span class="text-palace-red font-bold border-b-2 border-palace-red">我的收藏</span>
+                    class="text-stone-blue hover:text-palace-red transition-all duration-300 font-semibold text-sm md:text-base">返回首页</a>
+                <span class="text-palace-red font-bold border-b-2 border-palace-red text-sm md:text-base">我的收藏</span>
             </nav>
         </div>
     </header>
 
-    <main class="flex-grow pt-24 container mx-auto px-4 mb-20">
-        <div class="bg-white rounded-2xl shadow-xl overflow-hidden min-h-[600px]">
+    <main class="flex-grow pt-20 md:pt-24 container mx-auto px-4 mb-10 md:mb-20">
+        <div class="bg-white rounded-2xl shadow-xl overflow-hidden min-h-[500px] md:min-h-[600px]">
             <!-- Headers / Tabs -->
-            <div class="flex border-b border-gray-200">
+            <div class="flex border-b border-gray-200 overflow-x-auto no-scrollbar">
                 <button onclick="switchTab('attractions')" id="tab-attractions"
-                    class="flex-1 py-4 text-center text-lg transition-colors tab-active">
-                    <i class="fa fa-university mr-2"></i> 景点收藏
+                    class="flex-1 min-w-[100px] py-3 md:py-4 text-center text-sm md:text-lg transition-colors tab-active whitespace-nowrap">
+                    <i class="fa fa-university mr-1 md:mr-2"></i> 景点
                 </button>
                 <button onclick="switchTab('plans')" id="tab-plans"
-                    class="flex-1 py-4 text-center text-lg transition-colors tab-inactive">
-                    <i class="fa fa-map-o mr-2"></i> 行程规划
+                    class="flex-1 min-w-[100px] py-3 md:py-4 text-center text-sm md:text-lg transition-colors tab-inactive whitespace-nowrap">
+                    <i class="fa fa-map-o mr-1 md:mr-2"></i> 行程
                 </button>
                 <button onclick="switchTab('food')" id="tab-food"
-                    class="flex-1 py-4 text-center text-lg transition-colors tab-inactive">
-                    <i class="fa fa-cutlery mr-2"></i> 美食攻略
+                    class="flex-1 min-w-[100px] py-3 md:py-4 text-center text-sm md:text-lg transition-colors tab-inactive whitespace-nowrap">
+                    <i class="fa fa-cutlery mr-1 md:mr-2"></i> 美食
                 </button>
             </div>
 
             <!-- Content Area -->
-            <div id="content-area" class="p-6 md:p-10 bg-light-beige/30 min-h-[500px]">
+            <div id="content-area" class="p-4 md:p-10 bg-light-beige/30 min-h-[400px] md:min-h-[500px]">
                 <!-- Dynamic Content Loading -->
                 <div class="text-center py-20 text-gray-400">
                     <i class="fa fa-spinner fa-spin text-4xl mb-4"></i>
@@ -195,24 +195,24 @@
 
         function renderAttractions(container, items) {
             // Items contain target_id. We need to find details in attractionsData.
-            let html = '<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">';
+            let html = '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">';
 
             items.forEach(item => {
                 const detail = attractionsData.find(a => a.id.toString() === item.target_id);
                 if (detail) {
                     html += `
-                        <div class="bg-white rounded-xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-300 group">
-                            <div class="h-48 bg-cover bg-center group-hover:scale-105 transition-transform duration-500" style="background-image: url('${detail.image}')"></div>
-                            <div class="p-5 relative bg-white">
-                                <h3 class="text-xl font-bold text-stone-blue mb-2">${detail.name}</h3>
-                                <p class="text-gray-500 text-sm line-clamp-2 mb-3">${detail.description}</p>
-                                <div class="flex justify-between items-center">
-                                    <span class="text-palace-red font-bold">${detail.ticketPrice}</span>
+                        <div class="bg-white rounded-xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-300 group flex flex-col h-full">
+                            <div class="h-40 md:h-48 bg-cover bg-center group-hover:scale-105 transition-transform duration-500" style="background-image: url('${detail.image}')"></div>
+                            <div class="p-4 md:p-5 relative bg-white flex-grow flex flex-col">
+                                <h3 class="text-lg md:text-xl font-bold text-stone-blue mb-2">${detail.name}</h3>
+                                <p class="text-gray-500 text-xs md:text-sm line-clamp-2 mb-3 flex-grow">${detail.description}</p>
+                                <div class="flex justify-between items-center mt-auto">
+                                    <span class="text-palace-red font-bold text-sm md:text-base">${detail.ticketPrice}</span>
                                     <div class="flex gap-2">
-                                        <a href="attraction-detail.html?id=${detail.id}" target="_blank" class="px-3 py-1 bg-light-beige text-stone-blue rounded hover:bg-stone-blue hover:text-white transition-colors text-sm font-bold">
-                                            查看详情
+                                        <a href="attraction-detail.html?id=${detail.id}" target="_blank" class="px-2 md:px-3 py-1 bg-light-beige text-stone-blue rounded hover:bg-stone-blue hover:text-white transition-colors text-xs md:text-sm font-bold">
+                                            详情
                                         </a>
-                                        <button onclick="removeCollection(${item.id})" class="px-3 py-1 bg-red-50 text-red-500 rounded hover:bg-red-500 hover:text-white transition-all text-sm group" title="移除收藏">
+                                        <button onclick="removeCollection(${item.id})" class="px-2 md:px-3 py-1 bg-red-50 text-red-500 rounded hover:bg-red-500 hover:text-white transition-all text-xs md:text-sm group" title="移除收藏">
                                             <i class="fa fa-trash"></i>
                                         </button>
                                     </div>
@@ -227,7 +227,7 @@
         }
 
         function renderPlans(container, items) {
-            let html = '<div class="space-y-6">';
+            let html = '<div class="space-y-4 md:space-y-6">';
             items.forEach(item => {
                 let content = {};
                 try {
@@ -235,24 +235,24 @@
                 } catch (e) { content = { theme: '解析错误' }; }
 
                 html += `
-                    <div class="bg-white rounded-xl p-6 shadow-md hover:shadow-lg transition-all border-l-4 border-stone-blue flex justify-between items-start">
+                    <div class="bg-white rounded-xl p-4 md:p-6 shadow-md hover:shadow-lg transition-all border-l-4 border-stone-blue flex flex-col sm:flex-row justify-between items-start gap-4">
                         <div class="flex-1">
-                            <div class="flex items-center gap-3 mb-2">
-                                <span class="bg-stone-blue text-white text-xs px-2 py-1 rounded">行程</span>
-                                <h3 class="text-xl font-bold text-stone-blue">${content.theme || '我的行程'}</h3>
-                                <span class="text-gray-400 text-sm"><i class="fa fa-clock-o"></i> ${new Date(item.created_at).toLocaleDateString()}</span>
+                            <div class="flex flex-wrap items-center gap-2 md:gap-3 mb-2">
+                                <span class="bg-stone-blue text-white text-[10px] md:text-xs px-2 py-0.5 rounded">行程</span>
+                                <h3 class="text-lg md:text-xl font-bold text-stone-blue">${content.theme || '我的行程'}</h3>
+                                <span class="text-gray-400 text-xs md:text-sm"><i class="fa fa-clock-o"></i> ${new Date(item.created_at).toLocaleDateString()}</span>
                             </div>
-                            <div class="flex gap-4 text-sm text-gray-600 mb-4">
+                            <div class="flex flex-wrap gap-3 md:gap-4 text-xs md:text-sm text-gray-600 mb-3 md:mb-4">
                                 <span><i class="fa fa-calendar"></i> ${content.days || '?'} 天</span>
-                                <span><i class="fa fa-jpy"></i> ${content.total_budget || '未知预算'}</span>
+                                <span><i class="fa fa-jpy"></i> ${content.total_budget || '未知'}</span>
                                 <span><i class="fa fa-tags"></i> ${content.interests ? content.interests.join(',') : '无标签'}</span>
                             </div>
-                            <button onclick="showPlanDetail('${encodeURIComponent(JSON.stringify(content))}', ${item.id})" class="text-stone-blue hover:text-palace-red font-bold text-sm underline">
-                                查看完整路线详情
+                            <button onclick="showPlanDetail('${encodeURIComponent(JSON.stringify(content))}', ${item.id})" class="text-stone-blue hover:text-palace-red font-bold text-xs md:text-sm underline">
+                                查看详情
                             </button>
                         </div>
-                        <button onclick="removeCollection(${item.id})" class="bg-red-50 text-red-500 p-2 rounded-lg hover:bg-red-500 hover:text-white transition-all ml-4" title="删除行程">
-                            <i class="fa fa-trash text-lg"></i>
+                        <button onclick="removeCollection(${item.id})" class="self-end sm:self-start bg-red-50 text-red-500 p-2 rounded-lg hover:bg-red-500 hover:text-white transition-all" title="删除行程">
+                            <i class="fa fa-trash text-base md:text-lg"></i>
                         </button>
                     </div>
                 `;
@@ -262,7 +262,7 @@
         }
 
         function renderFood(container, items) {
-            let html = '<div class="grid grid-cols-1 gap-6">';
+            let html = '<div class="grid grid-cols-1 gap-4 md:gap-6">';
             items.forEach(item => {
                 let content = {};
                 try {
@@ -270,21 +270,21 @@
                 } catch (e) { content = { question: '解析错误' }; }
 
                 html += `
-                    <div class="bg-white rounded-xl p-6 shadow-md hover:shadow-lg transition-all border-t-4 border-warm-yellow">
-                        <div class="flex justify-between items-start mb-4">
-                            <div class="flex items-center gap-2">
-                                <i class="fa fa-question-circle text-stone-blue text-xl"></i>
-                                <h3 class="text-lg font-bold text-gray-800">${content.question}</h3>
+                    <div class="bg-white rounded-xl p-4 md:p-6 shadow-md hover:shadow-lg transition-all border-t-4 border-warm-yellow">
+                        <div class="flex justify-between items-start mb-3 md:mb-4">
+                            <div class="flex items-start gap-2">
+                                <i class="fa fa-question-circle text-stone-blue text-lg md:text-xl mt-1"></i>
+                                <h3 class="text-base md:text-lg font-bold text-gray-800">${content.question}</h3>
                             </div>
-                            <button onclick="removeCollection(${item.id})" class="bg-red-50 text-red-500 p-2 rounded-lg hover:bg-red-500 hover:text-white transition-all ml-4">
-                                <i class="fa fa-trash"></i> 删除攻略
+                            <button onclick="removeCollection(${item.id})" class="bg-red-50 text-red-500 p-2 rounded-lg hover:bg-red-500 hover:text-white transition-all shrink-0">
+                                <i class="fa fa-trash"></i>
                             </button>
                         </div>
-                        <div class="bg-light-beige/50 p-4 rounded-lg text-gray-600 text-sm leading-relaxed whitespace-pre-wrap max-h-40 overflow-hidden relative group cursor-pointer" onclick="this.classList.toggle('max-h-40');this.classList.toggle('overflow-hidden')">
+                        <div class="bg-light-beige/50 p-3 md:p-4 rounded-lg text-gray-600 text-xs md:text-sm leading-relaxed whitespace-pre-wrap max-h-32 md:max-h-40 overflow-hidden relative group cursor-pointer" onclick="this.classList.toggle('max-h-32');this.classList.toggle('md:max-h-40');this.classList.toggle('overflow-hidden')">
                             ${content.answer || '无内容'}
                             <div class="absolute bottom-0 left-0 w-full h-8 bg-gradient-to-t from-light-beige to-transparent pointer-events-none group-hover:hidden"></div>
                         </div>
-                        <p class="text-center text-xs text-stone-blue mt-2 opacity-50">点击展开/收起</p>
+                        <p class="text-center text-[10px] md:text-xs text-stone-blue mt-2 opacity-50">点击展开/收起</p>
                     </div>
                 `;
             });

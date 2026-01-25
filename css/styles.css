@@ -129,6 +129,34 @@
     /* 宫墙红 */
 }
 
+/* 等待播放状态：脉冲发光动画，提示用户点击继续播放 */
+.music-disc.waiting-to-play {
+    animation: pulse-glow 1.5s ease-in-out infinite;
+    border-color: #FFD700;
+    /* 金色边框 */
+}
+
+@keyframes pulse-glow {
+
+    0%,
+    100% {
+        box-shadow: 0 0 10px rgba(255, 215, 0, 0.5), 0 0 20px rgba(255, 215, 0, 0.3);
+        transform: scale(1);
+    }
+
+    50% {
+        box-shadow: 0 0 20px rgba(255, 215, 0, 0.8), 0 0 40px rgba(255, 215, 0, 0.5);
+        transform: scale(1.08);
+    }
+}
+
+/* 等待状态时也显示控制条 */
+.music-disc.waiting-to-play+.music-controls {
+    opacity: 1;
+    transform: translateX(0);
+    pointer-events: auto;
+}
+
 /* 音乐控制条 */
 .music-controls {
     background: rgba(255, 255, 255, 0.9);
@@ -204,5 +232,46 @@
         opacity: 1;
         pointer-events: auto;
         transform: translateX(0);
+    }
+}
+
+/* 移动端音乐播放器适配 */
+@media (max-width: 640px) {
+    #music-player-container {
+        bottom: 10px;
+        right: 10px;
+        padding: 8px;
+        max-width: calc(100% - 20px);
+    }
+    
+    .music-disc {
+        width: 40px;
+        height: 40px;
+    }
+    
+    .music-controls {
+        padding-left: 50px;
+    }
+    
+    .song-info {
+        font-size: 10px;
+        max-width: 100px;
+    }
+    
+    .control-btn {
+        width: 24px;
+        height: 24px;
+        font-size: 10px;
+    }
+}
+
+/* 移动端地图弹窗适配 */
+.tmap-info-window {
+    max-width: 280px !important;
+}
+
+@media (min-width: 768px) {
+    .tmap-info-window {
+        max-width: 400px !important;
     }
 }

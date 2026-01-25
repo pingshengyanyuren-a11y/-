@@ -11,9 +11,24 @@ window.addEventListener('scroll', function() {
 });
 
 // 移动端菜单切换
-document.getElementById('menu-toggle').addEventListener('click', function() {
+const menuToggle = document.getElementById('menu-toggle');
+if (menuToggle) {
+    menuToggle.addEventListener('click', function (e) {
+        e.stopPropagation();
+        const mobileMenu = document.getElementById('mobile-menu');
+        mobileMenu.classList.toggle('hidden');
+    });
+}
+
+// 点击外部关闭移动端菜单
+document.addEventListener('click', function (e) {
     const mobileMenu = document.getElementById('mobile-menu');
-    mobileMenu.classList.toggle('hidden');
+    const menuToggle = document.getElementById('menu-toggle');
+    if (mobileMenu && !mobileMenu.classList.contains('hidden')) {
+        if (!mobileMenu.contains(e.target) && !menuToggle.contains(e.target)) {
+            mobileMenu.classList.add('hidden');
+        }
+    }
 });
 
 // 轮播图功能

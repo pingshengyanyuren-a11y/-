@@ -116,20 +116,20 @@
             </div>
 
             <!-- 景点基本信息 -->
-            <div class="bg-white rounded-lg shadow-lg overflow-hidden animate-fade-in">
+            <div class="bg-white rounded-2xl shadow-xl overflow-hidden animate-fade-in">
                 <!-- 景点图片 -->
-                <div class="relative h-96">
+                <div class="relative h-64 md:h-96">
                     <img id="attraction-image" src="" alt="景点图片" class="w-full h-full object-cover">
-                    <div class="absolute inset-0 bg-gradient-to-t from-black bg-opacity-50 flex items-end">
-                        <div class="p-6 text-white">
-                            <h2 id="attraction-name" class="text-4xl font-kai text-shadow mb-2"></h2>
-                            <div class="flex items-center space-x-4">
-                                <div class="flex items-center">
-                                    <i class="fa fa-star text-yellow-400 mr-1"></i>
-                                    <span id="attraction-rating"></span>
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent flex items-end">
+                        <div class="p-4 md:p-8 text-white w-full">
+                            <h2 id="attraction-name" class="text-2xl md:text-5xl font-kai text-shadow mb-2 md:mb-4"></h2>
+                            <div class="flex flex-wrap items-center gap-3 md:gap-6 text-sm md:text-base">
+                                <div class="flex items-center bg-black/30 backdrop-blur-md px-3 py-1 rounded-full">
+                                    <i class="fa fa-star text-yellow-400 mr-1.5"></i>
+                                    <span id="attraction-rating" class="font-bold"></span>
                                 </div>
-                                <div>
-                                    <i class="fa fa-map-marker mr-1"></i>
+                                <div class="flex items-center bg-black/30 backdrop-blur-md px-3 py-1 rounded-full">
+                                    <i class="fa fa-map-marker mr-1.5"></i>
                                     <span id="attraction-address"></span>
                                 </div>
                             </div>
@@ -138,39 +138,39 @@
                 </div>
 
                 <!-- 景点详情内容 -->
-                <div class="p-8">
+                <div class="p-5 md:p-10">
                     <!-- 景点描述 -->
-                    <div class="mb-8">
-                        <h3 class="text-2xl font-bold mb-4 text-stone-blue">景点介绍</h3>
-                        <p id="attraction-description" class="text-gray-700 leading-relaxed"></p>
+                    <div class="mb-8 md:mb-12">
+                        <h3 class="text-xl md:text-3xl font-bold mb-4 md:mb-6 text-stone-blue border-l-4 border-palace-red pl-4">景点介绍</h3>
+                        <p id="attraction-description" class="text-gray-700 leading-relaxed text-base md:text-lg text-justify"></p>
                     </div>
 
                     <!-- 景点信息卡片 -->
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-                        <div class="bg-light-beige rounded-lg p-6 shadow-md">
-                            <h4 class="font-bold text-lg mb-3 flex items-center">
-                                <i class="fa fa-clock-o text-palace-red mr-2"></i>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-8 mb-8 md:mb-12">
+                        <div class="bg-light-beige/50 rounded-2xl p-5 md:p-8 border border-stone-200/50 hover:shadow-md transition-shadow">
+                            <h4 class="font-bold text-lg md:text-xl mb-3 md:mb-4 flex items-center text-stone-blue">
+                                <i class="fa fa-clock-o text-palace-red mr-3"></i>
                                 开放时间
                             </h4>
-                            <p id="attraction-opening-hours" class="text-gray-700"></p>
+                            <p id="attraction-opening-hours" class="text-gray-700 text-sm md:text-base"></p>
                         </div>
-                        <div class="bg-light-beige rounded-lg p-6 shadow-md">
-                            <h4 class="font-bold text-lg mb-3 flex items-center">
-                                <i class="fa fa-ticket text-palace-red mr-2"></i>
+                        <div class="bg-light-beige/50 rounded-2xl p-5 md:p-8 border border-stone-200/50 hover:shadow-md transition-shadow">
+                            <h4 class="font-bold text-lg md:text-xl mb-3 md:mb-4 flex items-center text-stone-blue">
+                                <i class="fa fa-ticket text-palace-red mr-3"></i>
                                 门票价格
                             </h4>
-                            <p id="attraction-ticket-price" class="text-gray-700"></p>
+                            <p id="attraction-ticket-price" class="text-gray-700 text-sm md:text-base"></p>
                         </div>
-                        <div class="bg-light-beige rounded-lg p-6 shadow-md">
-                            <h4 class="font-bold text-lg mb-3 flex items-center">
-                                <i class="fa fa-bus text-palace-red mr-2"></i>
+                        <div class="bg-light-beige/50 rounded-2xl p-5 md:p-8 border border-stone-200/50 hover:shadow-md transition-shadow">
+                            <h4 class="font-bold text-lg md:text-xl mb-3 md:mb-4 flex items-center text-stone-blue">
+                                <i class="fa fa-bus text-palace-red mr-3"></i>
                                 交通信息
                             </h4>
-                            <p id="attraction-transportation" class="text-gray-700"></p>
+                            <p id="attraction-transportation" class="text-gray-700 text-sm md:text-base"></p>
                         </div>
-                        <div class="bg-light-beige rounded-lg p-6 shadow-md">
-                            <h4 class="font-bold text-lg mb-3 flex items-center">
-                                <i class="fa fa-tags text-palace-red mr-2"></i>
+                        <div class="bg-light-beige/50 rounded-2xl p-5 md:p-8 border border-stone-200/50 hover:shadow-md transition-shadow">
+                            <h4 class="font-bold text-lg md:text-xl mb-3 md:mb-4 flex items-center text-stone-blue">
+                                <i class="fa fa-tags text-palace-red mr-3"></i>
                                 景点分类
                             </h4>
                             <div id="attraction-categories" class="flex flex-wrap gap-2"></div>
@@ -178,27 +178,27 @@
                     </div>
 
                     <!-- 相关推荐 -->
-                    <div class="mb-8">
-                        <h3 class="text-2xl font-bold mb-4 text-stone-blue">相关推荐</h3>
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6" id="related-attractions">
+                    <div class="mb-8 md:mb-12">
+                        <h3 class="text-xl md:text-3xl font-bold mb-6 md:mb-8 text-stone-blue border-l-4 border-palace-red pl-4">相关推荐</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8" id="related-attractions">
                             <!-- 相关推荐内容将通过JavaScript动态加载 -->
                         </div>
                     </div>
 
                     <!-- 分享和收藏 -->
-                    <div class="flex flex-wrap gap-4">
+                    <div class="flex flex-wrap gap-3 md:gap-6 pt-6 border-t border-gray-100">
                         <button
-                            class="px-6 py-3 bg-palace-red text-white rounded-full hover:bg-stone-blue transition-colors duration-300 flex items-center">
+                            class="flex-1 sm:flex-none px-6 md:px-10 py-3 md:py-4 bg-palace-red text-white rounded-full hover:bg-stone-blue transition-all duration-300 flex items-center justify-center font-bold shadow-lg hover:shadow-xl transform hover:-translate-y-1">
                             <i class="fa fa-heart-o mr-2"></i>
-                            收藏景点
+                            收藏
                         </button>
                         <button
-                            class="px-6 py-3 bg-stone-blue text-white rounded-full hover:bg-palace-red transition-colors duration-300 flex items-center">
+                            class="flex-1 sm:flex-none px-6 md:px-10 py-3 md:py-4 bg-stone-blue text-white rounded-full hover:bg-palace-red transition-all duration-300 flex items-center justify-center font-bold shadow-lg hover:shadow-xl transform hover:-translate-y-1">
                             <i class="fa fa-share-alt mr-2"></i>
-                            分享景点
+                            分享
                         </button>
                         <button
-                            class="px-6 py-3 bg-grass-green text-white rounded-full hover:bg-palace-red transition-colors duration-300 flex items-center">
+                            class="w-full sm:flex-none px-6 md:px-10 py-3 md:py-4 bg-grass-green text-white rounded-full hover:bg-palace-red transition-all duration-300 flex items-center justify-center font-bold shadow-lg hover:shadow-xl transform hover:-translate-y-1">
                             <i class="fa fa-map-marker mr-2"></i>
                             查看地图
                         </button>
