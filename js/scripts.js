@@ -284,18 +284,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // 为所有景点添加标记
     function addAllMarkers() {
-        if (!map) return;
-
-        // 合并数据：景点 + 美食
-        let allItems = [];
-        if (allAttractions && allAttractions.length > 0) {
-            allItems = allItems.concat(allAttractions.map(a => ({...a, itemType: 'attraction'})));
-        }
-        if (allFood && allFood.length > 0) {
-            allItems = allItems.concat(allFood.map(f => ({...f, itemType: 'food'})));
-        }
-
-        if (allItems.length === 0) return;
+        if (!map || !allAttractions || allAttractions.length === 0) return;
 
         // 如果已存在图层，先移除
         if (markersLayer) {
@@ -327,17 +316,15 @@ document.addEventListener('DOMContentLoaded', function () {
         };
 
         // 构建点数据
-        const geometries = allItems.map(item => {
-            const lat = item.location ? item.location.lat : 32.0603;
-            const lng = item.location ? item.location.lng : 118.7969;
+        const geometries = allAttractions.map(attraction => {
+            const lat = attraction.location ? attraction.location.lat : 32.0603;
+            const lng = attraction.location ? attraction.location.lng : 118.7969;
             
             // 确定样式
             let styleId = "default";
-            if (item.itemType === 'food') {
-                styleId = "food";
-            } else if (item.category) {
+            if (attraction.category) {
                 // 确保 category 可能是字符串数组或字符串
-                const cats = Array.isArray(item.category) ? item.category : [item.category];
+                const cats = Array.isArray(attraction.category) ? attraction.category : [attraction.category];
                 if (cats.includes('history')) styleId = "history";
                 else if (cats.includes('nature')) styleId = "nature";
                 else if (cats.includes('city')) styleId = "city";
@@ -345,16 +332,14 @@ document.addEventListener('DOMContentLoaded', function () {
             }
 
             return {
-                "id": item.itemType + '_' + item.id,
+                "id": attraction.id,
                 "styleId": styleId,
                 "position": new TMap.LatLng(lat, lng),
                 "properties": {
-                    "title": item.name,
-                    "description": item.description,
-                    "rating": item.rating,
-                    "price": item.price || item.ticketPrice,
-                    "itemType": item.itemType,
-                    "originalId": item.id
+                    "title": attraction.name,
+                    "description": attraction.description,
+                    "rating": attraction.rating,
+                    "ticketPrice": attraction.ticketPrice
                 }
             };
         });
@@ -370,12 +355,6 @@ document.addEventListener('DOMContentLoaded', function () {
         markersLayer.on("click", function (evt) {
             const geometry = evt.geometry;
             const props = geometry.properties;
-            const isAttraction = props.itemType === 'attraction';
-            
-            // 详情链接 (仅景点有详情页)
-            const linkHtml = isAttraction 
-                ? `<a href="attraction-detail.html?id=${props.originalId}" style="display: block; margin-top: 8px; text-align: center; color: #C41E3A; font-weight: bold; text-decoration: none;">查看详情</a>`
-                : '';
             
             // 更新信息窗口内容
             infoWindow.setContent(`
@@ -384,15 +363,22 @@ document.addEventListener('DOMContentLoaded', function () {
                     <p style="margin: 0 0 5px 0; font-size: 12px; color: #666;">${props.description.substring(0, 50)}...</p>
                     <div style="display: flex; justify-content: space-between; font-size: 12px;">
                         <span><i class="fa fa-star text-yellow-400"></i> ${props.rating}</span>
-                        <span>${props.price || ''}</span>
+                        <span>${props.ticketPrice}</span>
                     </div>
-                    ${linkHtml}
+                    <a href="attraction-detail.html?id=${geometry.id}" style="display: block; margin-top: 8px; text-align: center; color: #C41E3A; font-weight: bold; text-decoration: none;">查看详情</a>
                 </div>
             `);
             
+            // 设置位置并显示
             infoWindow.setPosition(geometry.position);
             infoWindow.setVisible(true);
-            map.easeTo({ center: geometry.position, zoom: 16, pitch: 60 }, { duration: 1000 });
+
+            // 飞向该点
+            map.easeTo({
+                center: geometry.position,
+                zoom: 16,
+                pitch: 60
+            }, { duration: 1000 });
         });
     }
 
@@ -412,224 +398,138 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
-    // 全局变量：弹窗地图实例
-    let modalMap = null;
-    let modalMultiMarker = null;
-
-    // 初始化弹窗地图
-    function initModalMap() {
-        if (modalMap) return;
-
-        const container = document.getElementById('modal-map-container');
-        if (!container) return;
-
-        try {
-            const center = new TMap.LatLng(32.0603, 118.7969);
-            modalMap = new TMap.Map(container, {
-                center: center,
-                zoom: 16,
-                pitch: 45,
-                rotation: 0,
-                viewMode: '3D',
-                baseMap: {
-                    type: 'vector',
-                    features: ['base', 'building3d', 'point', 'label']
-                }
-            });
-            console.log('弹窗地图初始化成功');
-        } catch (error) {
-            console.error('弹窗地图初始化失败:', error);
-        }
-    }
-
-    // 打开地图弹窗并定位
-    function openMapModal(item) {
-        const modal = document.getElementById('global-map-modal');
-        const modalTitle = document.getElementById('map-modal-title');
-        const modalContent = modal.querySelector('div.bg-white');
-
-        if (!modal) return;
-
-        // 设置标题
-        if (modalTitle) modalTitle.textContent = item.name;
-
-        // 显示弹窗
-        modal.classList.remove('hidden');
-        // 强制重绘以触发动画
-        void modal.offsetWidth;
-        modal.classList.remove('opacity-0');
-        modalContent.classList.remove('scale-95');
-        modalContent.classList.add('scale-100');
-
-        // 禁止背景滚动
-        document.body.style.overflow = 'hidden';
-
-        // 确保地图初始化
-        if (!modalMap) {
-            initModalMap();
-        }
-
-        // 定位逻辑
-        if (modalMap && item) {
-            const lat = item.location ? item.location.lat : (item.latitude || 32.0603);
-            const lng = item.location ? item.location.lng : (item.longitude || 118.7969);
-            const targetPos = new TMap.LatLng(lat, lng);
-
-            // 清除旧标记
-            if (modalMultiMarker) {
-                modalMultiMarker.setMap(null);
-            }
-
-            // 创建新标记
-            modalMultiMarker = new TMap.MultiMarker({
-                map: modalMap,
-                styles: {
-                    "target": new TMap.MarkerStyle({
-                        "width": 30, "height": 42, "anchor": { x: 15, y: 42 },
-                        "src": createMarkerIcon('#C41E3A') // 红色大图标
-                    })
-                },
-                geometries: [{
-                    "id": "target",
-                    "styleId": "target",
-                    "position": targetPos
-                }]
-            });
-
-            // 稍微延迟以确保容器尺寸正确后 resize，解决地图只显示部分的问题
-            setTimeout(() => {
-                modalMap.checkResize();
-                modalMap.easeTo({
-                    center: targetPos,
-                    zoom: 17,
-                    pitch: 60
-                }, { duration: 1000 });
-            }, 300);
-        }
-    }
-
-    // 关闭地图弹窗
-    function closeMapModal() {
-        const modal = document.getElementById('global-map-modal');
-        const modalContent = modal.querySelector('div.bg-white');
-        
-        if (!modal) return;
-
-        modal.classList.add('opacity-0');
-        modalContent.classList.remove('scale-100');
-        modalContent.classList.add('scale-95');
-
-        setTimeout(() => {
-            modal.classList.add('hidden');
-            document.body.style.overflow = ''; // 恢复滚动
-        }, 300);
-    }
-
-    // 绑定关闭事件
-    document.addEventListener('DOMContentLoaded', () => {
-        const closeBtn = document.getElementById('close-map-modal');
-        const modal = document.getElementById('global-map-modal');
-        
-        if (closeBtn) closeBtn.addEventListener('click', closeMapModal);
-        if (modal) {
-            modal.addEventListener('click', (e) => {
-                if (e.target === modal) closeMapModal();
-            });
-        }
-    });
-
-    // 在地图上定位指定景点 (重构：改为打开弹窗)
+    // 在地图上定位指定景点
     window.locateOnMap = function (attractionName, attractionId = null, type = 'attraction') {
+        if (!map) {
+            const mapContainer = document.getElementById('attractions-map');
+            if (mapContainer) {
+                initMap();
+                setTimeout(() => locateOnMap(attractionName, attractionId, type), 1000);
+                mapContainer.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return;
+            } else {
+                alert('地图组件未加载，无法定位');
+                return;
+            }
+        }
+
+        const mapElement = document.getElementById('attractions-map');
+        if (mapElement) {
+            mapElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
         let item = null;
         if (type === 'food') {
+             // 模糊匹配美食
              item = allFood.find(f => f.name === attractionName || f.id === attractionId);
         } else {
              item = allAttractions.find(att => att.name === attractionName || att.id === attractionId);
         }
         
         if (!item) {
+             // 尝试跨类别查找
              item = allAttractions.find(att => att.name === attractionName) || allFood.find(f => f.name === attractionName);
         }
 
-        if (item) {
-            openMapModal(item);
-        } else {
-            console.error('未找到对应地点:', attractionName);
-            alert('抱歉，暂未找到该地点的定位信息');
+        if (!item) return;
+
+        // 获取坐标 (优先使用预设坐标)
+        const lat = item.location ? item.location.lat : (item.latitude || 32.0603);
+        const lng = item.location ? item.location.lng : (item.longitude || 118.7969);
+        const targetPos = new TMap.LatLng(lat, lng);
+
+        // 使用 easeTo 实现 3D 飞行跳转
+        map.easeTo({
+            center: targetPos,
+            zoom: 17,
+            pitch: 60, // 俯仰角，增强 3D 感
+            rotation: 0
+        }, { duration: 1500 }); // 动画时长 1.5 秒
+
+        // 更新并显示信息窗口
+        if (infoWindow) {
+            infoWindow.setContent(`
+                <div style="padding: 10px;">
+                    <h4 style="margin:0;color:#3D5A80;font-weight:bold;">${item.name}</h4>
+                    <p style="margin:5px 0 0 0;font-size:12px;color:#666;">${item.address || item.description?.substring(0, 30) + '...' || ''}</p>
+                </div>
+            `);
+            infoWindow.setPosition(targetPos);
+            infoWindow.setVisible(true);
         }
     }
 
     // 加载所有景点数据
     async function loadAllData() {
-        // 并行加载数据，避免阻塞
         try {
-            const [attractionsResult, notesResult, favoritesResult, foodResult] = await Promise.allSettled([
-                fetch('./data/attractions.json').then(res => res.json()),
-                fetch('/api/v1/notes').then(res => res.json()),
-                fetch('/api/v1/collections?type=attraction').then(res => res.json()),
-                fetch('data/food.json').then(res => res.json())
-            ]);
+            // 加载景点数据
+            const attractionsResponse = await fetch('./data/attractions.json');
+            const attractionsData = await attractionsResponse.json();
+            allAttractions = attractionsData.attractions;
 
-            // 处理景点数据
-            if (attractionsResult.status === 'fulfilled') {
-                allAttractions = attractionsResult.value.attractions || [];
+            // 加载笔记数据 (从SQLite数据库API)
+            const notesResponse = await fetch('/api/v1/notes');
+            const notesResult = await notesResponse.json();
+            if (notesResult.code === 200) {
+                allNotes = notesResult.data.notes;
             } else {
-                console.error('加载景点数据失败:', attractionsResult.reason);
-                // 尝试使用备用数据或提示用户
-                alert('景点数据加载失败，请检查网络或刷新页面');
-            }
-
-            // 处理笔记数据
-            if (notesResult.status === 'fulfilled' && notesResult.value.code === 200) {
-                allNotes = notesResult.value.data.notes || [];
-            } else {
-                console.warn('加载笔记失败或未登录');
+                console.error('加载笔记失败:', notesResult.msg);
                 allNotes = [];
             }
 
-            // 处理收藏数据
-            if (favoritesResult.status === 'fulfilled' && favoritesResult.value.code === 200) {
-                allFavorites = favoritesResult.value.data.map(item => item.target_id);
-            } else {
-                console.warn('加载收藏失败或未登录');
+            // 加载收藏数据 (已迁移到统一Collections API)
+            try {
+                // 目前首页只关心景点类型的收藏，用于初始渲染爱心图标
+                const favoritesResponse = await fetch('/api/v1/collections?type=attraction');
+                const favoritesResult = await favoritesResponse.json();
+                if (favoritesResult.code === 200) {
+                    // allFavorites 存储的是 attraction_id 列表，以便快速查找
+                    allFavorites = favoritesResult.data.map(item => item.target_id);
+                } else {
+                    console.error('加载收藏失败:', favoritesResult.msg);
+                    allFavorites = [];
+                }
+            } catch (error) {
+                console.error('加载收藏出错:', error);
                 allFavorites = [];
             }
-            
-            // 处理美食数据
-            if (foodResult.status === 'fulfilled') {
-                allFood = foodResult.value.food || [];
-            } else {
-                console.warn('加载美食数据失败');
-                allFood = [];
-            }
 
-            // 渲染页面组件
-            if (allAttractions.length > 0) {
-                renderCarousel(allAttractions);
-                renderTop10(allAttractions);
-                renderAttractions(allAttractions);
-                // 确保所有跳转链接都正确添加
-                ensureAllLinks();
-            }
+            // 初始化轮播图
+            renderCarousel(allAttractions);
 
-            // 渲染笔记
+            // 初始化热门景点 TOP10
+            renderTop10(allAttractions);
+
+            // 初始化景点列表
+            renderAttractions(allAttractions);
+
+            // 初始化笔记列表
+            console.log("Debug: notes data loaded", allNotes);
             renderNotes(allNotes);
-            
-            // 渲染美食
-            renderFood(allFood);
 
-            // 初始化地图
+            // 初始化地图 (改用通过轮询等待SDK加载)
             waitForMap();
-            
-            // 初始化AI美食顾问
-            setupAIFoodConsultant();
 
-            // 设置搜索功能
+            // 确保所有跳转链接都正确添加
+            ensureAllLinks();
+
+            // 数据加载完成后立即设置搜索功能
             setupSearch();
+            // 加载美食数据
+            fetch('data/food.json')
+                .then(response => response.json())
+                .then(data => {
+                    allFood = data.food || [];
+                    renderFood(allFood);
+                    // 刷新地图标记，确保美食也能显示
+                    if (map) addAllMarkers();
+                    // 初始化AI美食顾问
+                    setupAIFoodConsultant();
+                })
+                .catch(error => console.error('Error loading food data:', error));
 
         } catch (error) {
-            console.error('全局数据加载严重错误:', error);
-            alert('系统发生错误，请刷新页面重试');
+            console.error('加载数据失败:', error);
         }
     }
 
@@ -2586,29 +2486,33 @@ document.addEventListener('DOMContentLoaded', function () {
         }, 50);
     }
 
-    // 初始化弹窗地图
+    // 初始化弹窗地图 (GL版升级)
     function initModalMap(locationName) {
         const mapContainer = document.getElementById('modal-map-container');
-        if (!mapContainer || typeof qq === 'undefined') return;
+        if (!mapContainer || typeof TMap === 'undefined') return;
 
         // 移除"加载中"占位符
         mapContainer.innerHTML = '';
 
         // 初始化地图
-        modalMap = new qq.maps.Map(mapContainer, {
-            center: new qq.maps.LatLng(32.060255, 118.796877), // 默认南京中心
+        modalMap = new TMap.Map(mapContainer, {
+            center: new TMap.LatLng(32.060255, 118.796877), // 默认南京中心
             zoom: 14,
-            zoomControl: true,
-            mapTypeControl: false
+            pitch: 45, // 开启 3D
+            viewMode: '3D',
+            baseMap: {
+                type: 'vector',
+                features: ['base', 'building3d', 'point', 'label'] // 启用 POI
+            }
         });
 
         // 立即搜索
         searchOnModalMap(locationName);
     }
 
-    // 在弹窗地图上搜索
+    // 在弹窗地图上搜索 (GL版升级)
     function searchOnModalMap(keyword) {
-        if (!modalMap || typeof qq === 'undefined') return;
+        if (!modalMap || !keyword) return;
 
         // 更新标题
         const titleEl = document.getElementById('modal-map-title');
@@ -2617,47 +2521,94 @@ document.addEventListener('DOMContentLoaded', function () {
         // 清除旧标记
         if (modalMarker) {
             modalMarker.setMap(null);
+            modalMarker = null;
         }
 
-        // 调用腾讯地图搜索服务
-        const searchService = new qq.maps.SearchService({
-            complete: function (results) {
-                if (results.type === "POI_LIST" && results.detail.pois.length > 0) {
-                    const poi = results.detail.pois[0];
-                    const location = poi.latLng;
+        // 使用 Geocoder 服务获取坐标 (比 Search 更适合精确点定位)
+        const geocoder = new TMap.service.Geocoder();
+        
+        // 尝试添加“南京”后缀以提高准确率
+        const queryAddress = keyword.includes('南京') ? keyword : keyword + ',南京';
 
-                    // 移动中心点
-                    modalMap.panTo(location);
-                    modalMap.zoomTo(16);
+        geocoder.getLocation({ address: queryAddress }).then((result) => {
+            if (result.result && result.result.location) {
+                const location = result.result.location;
+                
+                // 移动地图中心
+                modalMap.easeTo({ 
+                    center: location, 
+                    zoom: 16, 
+                    pitch: 60 
+                }, { duration: 1000 });
 
-                    // 添加新标记
-                    modalMarker = new qq.maps.Marker({
+                // 创建 MultiMarker
+                modalMarker = new TMap.MultiMarker({
+                    map: modalMap,
+                    styles: {
+                        'default': new TMap.MarkerStyle({
+                            width: 26, height: 36, anchor: { x: 13, y: 36 },
+                            src: createMarkerIcon('#C41E3A') // 红色图标
+                        })
+                    },
+                    geometries: [{
+                        id: 'target_loc',
+                        styleId: 'default',
                         position: location,
-                        map: modalMap,
-                        animation: qq.maps.MarkerAnimation.DROP
-                    });
+                        properties: { title: keyword }
+                    }]
+                });
 
-                    // 添加信息窗口
-                    const infoWin = new qq.maps.InfoWindow({
-                        map: modalMap
-                    });
-                    infoWin.open();
-                    infoWin.setContent(`<div style="padding:5px;font-weight:bold;">${poi.name}</div><div style="font-size:12px;color:#666;">${poi.address}</div>`);
-                    infoWin.setPosition(location);
+                // 添加 InfoWindow
+                const infoWin = new TMap.InfoWindow({
+                    map: modalMap,
+                    position: location,
+                    content: `<div style="padding:5px;font-weight:bold;">${keyword}</div>`,
+                    offset: { x: 0, y: -32 }
+                });
 
-                    // 更新底部地址
-                    const footerInfo = document.querySelector('#location-map-modal .p-3 span i.fa-location-arrow');
-                    if (footerInfo && footerInfo.parentNode) footerInfo.parentNode.innerHTML = `<i class="fa fa-location-arrow text-palace-red"></i> ${poi.address}`;
-
-                } else {
-                    console.warn('未搜到地点:', keyword);
+                // 更新底部地址
+                const footerInfo = document.querySelector('#location-map-modal .p-3 span i.fa-location-arrow');
+                if (footerInfo && footerInfo.parentNode) {
+                    footerInfo.parentNode.innerHTML = `<i class="fa fa-location-arrow text-palace-red"></i> ${keyword}`;
                 }
+
+            } else {
+                console.warn('未搜到地点:', keyword);
+                // 尝试本地数据兜底
+                fallbackSearch(keyword);
             }
+        }).catch((error) => {
+            console.error('地理编码服务出错:', error);
+            fallbackSearch(keyword);
         });
 
-        // 设置搜索范围为南京
-        searchService.setLocation("南京");
-        searchService.search(keyword);
+        // 本地数据兜底查找
+        function fallbackSearch(key) {
+            const attraction = allAttractions.find(a => a.name.includes(key) || key.includes(a.name));
+            if (attraction) {
+                const lat = attraction.location ? attraction.location.lat : 32.0603;
+                const lng = attraction.location ? attraction.location.lng : 118.7969;
+                const loc = new TMap.LatLng(lat, lng);
+                
+                modalMap.easeTo({ center: loc, zoom: 16 });
+                
+                modalMarker = new TMap.MultiMarker({
+                    map: modalMap,
+                    styles: {
+                        'default': new TMap.MarkerStyle({
+                            width: 26, height: 36, anchor: { x: 13, y: 36 },
+                            src: createMarkerIcon('#C41E3A')
+                        })
+                    },
+                    geometries: [{
+                        id: 'fallback_loc',
+                        styleId: 'default',
+                        position: loc,
+                        properties: { title: attraction.name }
+                    }]
+                });
+            }
+        }
     }
 
     // 关闭弹窗
