@@ -39,43 +39,6 @@
     <!-- 引入html2canvas用于生成海报 -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 
-    <!-- 全局地图弹窗组件 -->
-    <div id="global-map-modal" class="fixed inset-0 bg-black/80 z-[9999] hidden flex items-center justify-center opacity-0 transition-opacity duration-300">
-        <div class="bg-white w-[95%] h-[90%] md:w-[90%] md:h-[85%] rounded-2xl shadow-2xl overflow-hidden flex flex-col relative transform scale-95 transition-transform duration-300">
-            <!-- 弹窗头部 -->
-            <div class="h-16 bg-white border-b border-gray-100 flex items-center justify-between px-6 z-10 shadow-sm">
-                <div class="flex items-center">
-                    <div class="w-8 h-8 rounded-full bg-palace-red/10 flex items-center justify-center mr-3">
-                        <i class="fa fa-map-marker text-palace-red"></i>
-                    </div>
-                    <div>
-                        <h3 class="font-bold text-lg text-stone-blue" id="map-modal-title">地图定位</h3>
-                        <p class="text-xs text-gray-500 hidden md:block">支持3D旋转与缩放查看</p>
-                    </div>
-                </div>
-                <button id="close-map-modal" class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center transition-colors">
-                    <i class="fa fa-times text-gray-500"></i>
-                </button>
-            </div>
-            
-            <!-- 地图容器 -->
-            <div class="flex-1 relative bg-gray-50">
-                <div id="modal-map-container" class="w-full h-full"></div>
-                <!-- 3D 提示浮层 -->
-                <div class="absolute bottom-6 left-6 bg-white/90 backdrop-blur-sm px-4 py-3 rounded-xl shadow-lg border border-white/50 z-10 hidden md:block pointer-events-none">
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center">
-                            <i class="fa fa-cube text-stone-blue text-lg"></i>
-                        </div>
-                        <div>
-                            <p class="text-sm font-bold text-stone-blue">3D 视角已开启</p>
-                            <p class="text-xs text-gray-500">按住鼠标右键可旋转视角</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
     <!-- 引入qrcodejs用于生成二维码 -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <!-- 动画样式 -->
@@ -1028,6 +991,44 @@
     <script src="js/identity.js"></script>
     <script src="js/seasonal-effects.js"></script>
     <script src="./js/scripts.js"></script>
+
+    <!-- 全局地图弹窗组件 -->
+    <div id="global-map-modal" class="fixed inset-0 bg-black/80 z-[9999] hidden flex items-center justify-center opacity-0 transition-opacity duration-300">
+        <div class="bg-white w-[95%] h-[90%] md:w-[90%] md:h-[85%] rounded-2xl shadow-2xl overflow-hidden flex flex-col relative transform scale-95 transition-transform duration-300">
+            <!-- 弹窗头部 -->
+            <div class="h-16 bg-white border-b border-gray-100 flex items-center justify-between px-6 z-10 shadow-sm">
+                <div class="flex items-center">
+                    <div class="w-8 h-8 rounded-full bg-palace-red/10 flex items-center justify-center mr-3">
+                        <i class="fa fa-map-marker text-palace-red"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-lg text-stone-blue" id="map-modal-title">地图定位</h3>
+                        <p class="text-xs text-gray-500 hidden md:block">支持3D旋转与缩放查看</p>
+                    </div>
+                </div>
+                <button id="close-map-modal" class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center transition-colors">
+                    <i class="fa fa-times text-gray-500"></i>
+                </button>
+            </div>
+            
+            <!-- 地图容器 -->
+            <div class="flex-1 relative bg-gray-50">
+                <div id="modal-map-container" class="w-full h-full"></div>
+                <!-- 3D 提示浮层 -->
+                <div class="absolute bottom-6 left-6 bg-white/90 backdrop-blur-sm px-4 py-3 rounded-xl shadow-lg border border-white/50 z-10 hidden md:block pointer-events-none">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center">
+                            <i class="fa fa-cube text-stone-blue text-lg"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm font-bold text-stone-blue">3D 视角已开启</p>
+                            <p class="text-xs text-gray-500">按住鼠标右键可旋转视角</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- 地图弹窗 (Hidden by default) -->
     <div id="location-map-modal"

@@ -284,7 +284,18 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // 为所有景点添加标记
     function addAllMarkers() {
-        if (!map || !allAttractions || allAttractions.length === 0) return;
+        if (!map) return;
+
+        // 合并数据：景点 + 美食
+        let allItems = [];
+        if (allAttractions && allAttractions.length > 0) {
+            allItems = allItems.concat(allAttractions.map(a => ({...a, itemType: 'attraction'})));
+        }
+        if (allFood && allFood.length > 0) {
+            allItems = allItems.concat(allFood.map(f => ({...f, itemType: 'food'})));
+        }
+
+        if (allItems.length === 0) return;
 
         // 如果已存在图层，先移除
         if (markersLayer) {
@@ -316,15 +327,17 @@ document.addEventListener('DOMContentLoaded', function () {
         };
 
         // 构建点数据
-        const geometries = allAttractions.map(attraction => {
-            const lat = attraction.location ? attraction.location.lat : 32.0603;
-            const lng = attraction.location ? attraction.location.lng : 118.7969;
+        const geometries = allItems.map(item => {
+            const lat = item.location ? item.location.lat : 32.0603;
+            const lng = item.location ? item.location.lng : 118.7969;
             
             // 确定样式
             let styleId = "default";
-            if (attraction.category) {
+            if (item.itemType === 'food') {
+                styleId = "food";
+            } else if (item.category) {
                 // 确保 category 可能是字符串数组或字符串
-                const cats = Array.isArray(attraction.category) ? attraction.category : [attraction.category];
+                const cats = Array.isArray(item.category) ? item.category : [item.category];
                 if (cats.includes('history')) styleId = "history";
                 else if (cats.includes('nature')) styleId = "nature";
                 else if (cats.includes('city')) styleId = "city";
@@ -332,14 +345,16 @@ document.addEventListener('DOMContentLoaded', function () {
             }
 
             return {
-                "id": attraction.id,
+                "id": item.itemType + '_' + item.id,
                 "styleId": styleId,
                 "position": new TMap.LatLng(lat, lng),
                 "properties": {
-                    "title": attraction.name,
-                    "description": attraction.description,
-                    "rating": attraction.rating,
-                    "ticketPrice": attraction.ticketPrice
+                    "title": item.name,
+                    "description": item.description,
+                    "rating": item.rating,
+                    "price": item.price || item.ticketPrice,
+                    "itemType": item.itemType,
+                    "originalId": item.id
                 }
             };
         });
@@ -355,6 +370,12 @@ document.addEventListener('DOMContentLoaded', function () {
         markersLayer.on("click", function (evt) {
             const geometry = evt.geometry;
             const props = geometry.properties;
+            const isAttraction = props.itemType === 'attraction';
+            
+            // 详情链接 (仅景点有详情页)
+            const linkHtml = isAttraction 
+                ? `<a href="attraction-detail.html?id=${props.originalId}" style="display: block; margin-top: 8px; text-align: center; color: #C41E3A; font-weight: bold; text-decoration: none;">查看详情</a>`
+                : '';
             
             // 更新信息窗口内容
             infoWindow.setContent(`
@@ -363,22 +384,15 @@ document.addEventListener('DOMContentLoaded', function () {
                     <p style="margin: 0 0 5px 0; font-size: 12px; color: #666;">${props.description.substring(0, 50)}...</p>
                     <div style="display: flex; justify-content: space-between; font-size: 12px;">
                         <span><i class="fa fa-star text-yellow-400"></i> ${props.rating}</span>
-                        <span>${props.ticketPrice}</span>
+                        <span>${props.price || ''}</span>
                     </div>
-                    <a href="attraction-detail.html?id=${geometry.id}" style="display: block; margin-top: 8px; text-align: center; color: #C41E3A; font-weight: bold; text-decoration: none;">查看详情</a>
+                    ${linkHtml}
                 </div>
             `);
             
-            // 设置位置并显示
             infoWindow.setPosition(geometry.position);
             infoWindow.setVisible(true);
-
-            // 飞向该点
-            map.easeTo({
-                center: geometry.position,
-                zoom: 16,
-                pitch: 60
-            }, { duration: 1000 });
+            map.easeTo({ center: geometry.position, zoom: 16, pitch: 60 }, { duration: 1000 });
         });
     }
 
