@@ -29,109 +29,50 @@ document.addEventListener('click', function (e) {
         }
     }
 
-    // 美食顾问功能初始化
-    function initFoodConsultant() {
-        const btn = document.getElementById('food-consultant-btn');
-        const modal = document.getElementById('food-chat-modal');
-        const closeBtn = document.getElementById('close-chat-btn');
-        const sendBtn = document.getElementById('send-chat-btn');
-        const input = document.getElementById('chat-input');
-        const messages = document.getElementById('chat-messages');
+    // Add to Trip Function (Global) - Used by AI Private Chef
+    window.addFoodToTrip = function(name, address) {
+        if (!window.currentTripData) {
+            alert('请先在下方“路线规划”版块生成一个行程，然后再添加美食。');
+            const routesEl = document.getElementById('routes');
+            if(routesEl) routesEl.scrollIntoView({ behavior: 'smooth' });
+            return;
+        }
 
-        if (!btn || !modal) return;
+        const day1 = window.currentTripData.daily_itineraries[0];
+        if (!day1) return;
 
-        // Toggle Modal
-        btn.addEventListener('click', () => {
-            modal.classList.remove('hidden');
-            setTimeout(() => modal.classList.remove('scale-0'), 10);
-        });
-
-        closeBtn.addEventListener('click', () => {
-            modal.classList.add('scale-0');
-            setTimeout(() => modal.classList.add('hidden'), 300);
-        });
-
-        // Send Message
-        const sendMessage = async () => {
-            const text = input.value.trim();
-            if (!text) return;
-
-            // User Message
-            appendMessage('user', text);
-            input.value = '';
-
-            // AI Thinking
-            const loadingId = appendMessage('ai', '正在思考中...<i class="fa fa-spinner fa-spin ml-1"></i>');
-
-            try {
-                const response = await fetch('http://localhost:3000/api/v1/agent/food-intent', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ message: text, current_location: { lat: 32.06, lng: 118.79 } })
-                });
-
-                const result = await response.json();
-                removeMessage(loadingId);
-
-                if (result.success) {
-                    const intent = result.data;
-                    appendMessage('ai', intent.reply_text || '为您找到以下结果：');
-
-                    appendMessage('ai', `
-                        <div class="bg-white border border-gray-200 rounded-lg p-3 mt-2 shadow-sm">
-                            <div class="font-bold text-stone-blue">${intent.keyword}</div>
-                            <div class="text-xs text-gray-500 mb-2">区域: ${intent.region}</div>
-                            <button onclick="searchOnModalMap('${intent.keyword}')" class="w-full bg-palace-red text-white text-xs py-2 rounded hover:bg-stone-blue transition-colors">
-                                <i class="fa fa-map-marker mr-1"></i> 在地图中查找
-                            </button>
-                        </div>
-                    `);
-                } else {
-                    appendMessage('ai', '抱歉，我现在有点晕，请稍后再试。');
-                }
-            } catch (e) {
-                removeMessage(loadingId);
-                appendMessage('ai', '网络连接失败，请检查服务。');
-                console.error(e);
-            }
+        // 构造新活动
+        const newActivity = {
+            time: "推荐美食",
+            location: address || name,
+            description: "打卡美食：" + name,
+            type: "food",
+            name: name,
+            attraction: { name: name, description: "来自AI私厨的特别推荐", address: address }
         };
 
-        if (sendBtn) sendBtn.addEventListener('click', sendMessage);
-        if (input) input.addEventListener('keypress', (e) => {
-            if (e.key === 'Enter') sendMessage();
-        });
-
-        function appendMessage(role, html) {
-            const id = 'msg-' + Date.now();
-            const div = document.createElement('div');
-            div.id = id;
-            div.className = 'flex items-start ' + (role === 'user' ? 'justify-end' : '');
-            
-            if (role === 'ai') {
-                div.innerHTML = `
-                    <div class="w-8 h-8 rounded-full bg-palace-red flex items-center justify-center text-white text-xs mr-2 flex-shrink-0">AI</div>
-                    <div class="bg-white p-3 rounded-2xl rounded-tl-none shadow-sm text-sm text-gray-700 max-w-[85%] border border-gray-100">${html}</div>
-                `;
-            } else {
-                div.innerHTML = `
-                    <div class="bg-stone-blue text-white p-3 rounded-2xl rounded-tr-none shadow-md text-sm max-w-[85%]">${html}</div>
-                    <div class="w-8 h-8 rounded-full bg-stone-blue flex items-center justify-center text-white text-xs ml-2 flex-shrink-0">我</div>
-                `;
+        day1.activities.push(newActivity);
+        
+        // 尝试刷新视图
+        if (typeof createRouteContentFromAPI === 'function') {
+            const container = document.getElementById('generated-route-container');
+            if (container) {
+                container.innerHTML = createRouteContentFromAPI(window.currentTripData);
+                // Re-bind events
+                if (typeof addTripButtonsEventListeners === 'function') {
+                    addTripButtonsEventListeners(window.currentTripData);
+                }
             }
-            
-            messages.appendChild(div);
-            messages.scrollTop = messages.scrollHeight;
-            return id;
         }
-
-        function removeMessage(id) {
-            const el = document.getElementById(id);
-            if (el) el.remove();
-        }
-    }
-
-    // 初始化美食顾问
-    initFoodConsultant();
+        
+        alert(`已将 "${name}" 添加到 Day 1 行程中！`);
+        
+        // Scroll to Day 1
+        setTimeout(() => {
+            const day1El = document.getElementById('day-0');
+            if (day1El) day1El.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 500);
+    };
 });
 
 // 轮播图状态变量
@@ -711,7 +652,14 @@ document.addEventListener('DOMContentLoaded', function () {
                     setTimeout(() => {
                         const actionArea = document.createElement('div');
                         actionArea.className = 'mt-4 flex justify-end items-center gap-3 border-t border-gray-100 pt-3';
+                        
+                        // 提取可能的食物名称（简单处理：使用问题中的内容，或者默认名称）
+                        const foodName = question.length > 10 ? 'AI私厨推荐' : ('推荐：' + question);
+
                         actionArea.innerHTML = `
+                            <button id="add-to-trip-btn" class="text-xs bg-palace-red text-white hover:bg-stone-blue px-3 py-1.5 rounded-full transition-colors flex items-center gap-1 shadow-sm">
+                                <i class="fa fa-plus-circle"></i> 加入行程
+                            </button>
                             <button id="save-food-guide-btn" class="text-xs bg-stone-blue/10 text-stone-blue hover:bg-stone-blue hover:text-white px-3 py-1.5 rounded-full transition-colors flex items-center gap-1">
                                 <i class="fa fa-heart-o"></i> 收藏此攻略
                             </button>
@@ -724,8 +672,21 @@ document.addEventListener('DOMContentLoaded', function () {
                         // 移除已有的action button (如果有)
                         const existingAction = responseContainer.querySelector('.mt-2.text-right');
                         if (existingAction) existingAction.remove();
+                        const existingArea = responseContainer.querySelector('.mt-4.flex.justify-end');
+                        if (existingArea) existingArea.remove();
 
                         responseContainer.appendChild(actionArea);
+
+                        // 绑定加入行程事件
+                        document.getElementById('add-to-trip-btn').addEventListener('click', function() {
+                            if (typeof window.addFoodToTrip === 'function') {
+                                // 尝试从回答中提取第一行作为更准确的名称，如果不行则用问题
+                                // 这里简单地将整个问答作为详情传进去，名称用问题
+                                window.addFoodToTrip(foodName, '详情请见AI私厨问答记录');
+                            } else {
+                                alert('请先生成行程！');
+                            }
+                        });
 
                         // 绑定收藏事件
                         document.getElementById('save-food-guide-btn').addEventListener('click', async function () {
@@ -1750,9 +1711,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
             if (result.code === 200 && result.data) {
                 console.log('AI生成的行程数据:', result.data);
+                
+                // 将 tripData 赋值给全局变量，以便其他函数（如美食顾问联动）访问
+                window.currentTripData = result.data;
+                // 为了兼容旧代码，tripData 在这里是局部变量，但我们会用 window.currentTripData 全局访问
+
                 // 生成行程内容
-
-
                 const routeContainer = document.getElementById('generated-route-container');
 
                 // 确保 createRouteContentFromAPI 和 addTripButtonsEventListeners 能接收到完整数据
@@ -2642,11 +2606,21 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function searchOnModalMap(keyword) {
         if (!modalMap || !keyword) return;
+
+        // 节流检查
+        const now = Date.now();
+        if (now - lastSearchTime < MIN_SEARCH_INTERVAL) {
+            const titleEl = document.getElementById('modal-map-title');
+            if (titleEl) titleEl.innerText = '操作太快了，请稍后再试...';
+            return;
+        }
+        lastSearchTime = now;
         
         // 确保模态框可见
-        const modal = document.getElementById('map-modal');
+        const modal = document.getElementById('location-map-modal');
         if (modal && modal.classList.contains('hidden')) {
             modal.classList.remove('hidden');
+            setTimeout(() => { modal.classList.remove('opacity-0'); }, 10);
             // Resize map after showing
             setTimeout(() => { if(modalMap) modalMap.resize(); }, 100);
         }
@@ -2660,6 +2634,63 @@ document.addEventListener('DOMContentLoaded', function () {
             modalMarker.setMap(null);
             modalMarker = null;
         }
+
+        // 定义回退策略：使用 Geocoder
+        const fallbackToGeocoder = (originalError) => {
+            console.warn("Search API failed, falling back to Geocoder...", originalError);
+            if (titleEl) titleEl.innerText = keyword + ' - 尝试精确查找...';
+
+            const geocoder = new TMap.service.Geocoder();
+            // 尝试添加“南京”后缀以提高准确率
+            const queryAddress = keyword.includes('南京') ? keyword : keyword + ',南京';
+
+            geocoder.getLocation({ address: queryAddress }).then((result) => {
+                if (result.result && result.result.location) {
+                    const location = result.result.location;
+                    
+                    // 移动地图中心
+                    modalMap.easeTo({ 
+                        center: location, 
+                        zoom: 16, 
+                        pitch: 60 
+                    }, { duration: 1000 });
+
+                    // 创建 MultiMarker
+                    modalMarker = new TMap.MultiMarker({
+                        map: modalMap,
+                        styles: {
+                            'default': new TMap.MarkerStyle({
+                                width: 30, height: 40, anchor: { x: 15, y: 40 },
+                                src: 'https://mapapi.qq.com/web/lbs/javascriptGL/demo/img/markerDefault.png' 
+                            })
+                        },
+                        geometries: [{
+                            id: 'target_loc',
+                            styleId: 'default',
+                            position: location,
+                            properties: { title: keyword }
+                        }]
+                    });
+
+                    // 添加点击事件显示详情
+                    modalMarker.on('click', function() {
+                        if (titleEl) titleEl.innerText = `${keyword} (精确位置)`;
+                    });
+
+                    if (titleEl) titleEl.innerText = `已定位: ${keyword}`;
+
+                } else {
+                    if (titleEl) titleEl.innerText = '未找到相关位置';
+                }
+            }).catch((geoErr) => {
+                console.error("Geocoder failed too", geoErr);
+                let errorMsg = '搜索失败，请重试';
+                if (originalError && originalError.message) {
+                    errorMsg = `搜索失败: ${originalError.message}`;
+                }
+                if (titleEl) titleEl.innerText = errorMsg;
+            });
+        };
 
         // 优先使用 Search 服务 (支持泛搜索)
         const search = new TMap.service.Search({ pageSize: 10 });
@@ -2707,13 +2738,18 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (titleEl) titleEl.innerText = `找到 ${pois.length} 个 "${keyword}" 相关地点`;
 
             } else {
-                if (titleEl) titleEl.innerText = '未找到相关结果';
+                // 如果搜索没结果，也尝试一下 Geocoder，说不定是精确地址
+                fallbackToGeocoder({ message: "Search API found no results" });
             }
         }).catch((err) => {
-            console.error("Search failed", err);
-             if (titleEl) titleEl.innerText = '搜索失败，请重试';
+            // Search API 报错（如权限问题），回退到 Geocoder
+            fallbackToGeocoder(err);
         });
     }
+
+    // 防止频繁点击的简单的节流函数
+    let lastSearchTime = 0;
+    const MIN_SEARCH_INTERVAL = 1000; // 1秒间隔
 
     /* 旧的 Geocoder 实现 (已废弃) */
     function _old_searchOnModalMap(keyword) {
@@ -2901,12 +2937,20 @@ document.addEventListener('DOMContentLoaded', function () {
         });
 
         // Clear Old Overlays
-        if (typeof modalMarker !== 'undefined' && modalMarker) modalMarker.setMap(null);
-        routeOverlaysV2.forEach(overlay => overlay.setMap(null));
+        if (typeof modalMarker !== 'undefined' && modalMarker) {
+            modalMarker.setMap(null);
+            modalMarker = null;
+        }
+        
+        routeOverlaysV2.forEach(overlay => {
+            if (overlay && typeof overlay.setMap === 'function') {
+                overlay.setMap(null);
+            }
+        });
         routeOverlaysV2 = [];
 
-        const path = [];
-        const latLngBounds = new qq.maps.LatLngBounds();
+        const bounds = new TMap.LatLngBounds();
+        let hasPoints = false;
 
         // Filter Data
         let daysToShow = [];
@@ -2930,106 +2974,130 @@ document.addEventListener('DOMContentLoaded', function () {
             const globalDayIndex = dayIndex === 'all' ? dIdx : dayIndex;
             const dayColor = dayColors[globalDayIndex % dayColors.length];
 
-            day.activities.forEach(activity => {
+            const markerGeometries = [];
+            const labelGeometries = [];
+
+            day.activities.forEach((activity, aIdx) => {
                 if (activity.lat && activity.lng) {
-                    const latLng = new qq.maps.LatLng(activity.lat, activity.lng);
+                    const latLng = new TMap.LatLng(activity.lat, activity.lng);
                     dayPath.push(latLng);
-                    path.push(latLng);
-                    latLngBounds.extend(latLng);
+                    bounds.extend(latLng);
+                    hasPoints = true;
 
-                    // Add Marker
                     const isFood = activity.type === 'food';
-                    const marker = new qq.maps.Marker({
+                    
+                    // Marker
+                    markerGeometries.push({
+                        id: `marker_${day.day}_${aIdx}`,
+                        styleId: 'marker',
                         position: latLng,
-                        map: modalMap,
-                        title: activity.attraction ? activity.attraction.name : activity.description,
+                        properties: { title: activity.attraction ? activity.attraction.name : activity.description }
                     });
 
-                    // Custom Label
-                    const labelStyle = {
-                        color: "#fff",
-                        fontSize: "12px",
-                        fontWeight: "bold",
-                        backgroundColor: isFood ? "#ef4444" : dayColor,
-                        borderRadius: "4px",
-                        padding: "2px 6px",
-                        border: "1px solid #fff",
-                        boxShadow: "0 2px 4px rgba(0,0,0,0.3)"
-                    };
-
-                    const label = new qq.maps.Label({
+                    // Label
+                    labelGeometries.push({
+                        id: `label_${day.day}_${aIdx}`,
                         position: latLng,
-                        map: modalMap,
                         content: isFood ? "美食" : (activity.attraction?.name || "景点"),
-                        style: labelStyle,
-                        offset: new qq.maps.Size(-20, -45)
+                        styleId: isFood ? 'style_food' : 'style_' + globalDayIndex
                     });
-
-                    // InfoWindow
-                    const infoWin = new qq.maps.InfoWindow({ map: modalMap });
-                    qq.maps.event.addListener(marker, 'click', function () {
-                        infoWin.open();
-                        infoWin.setContent(`
-                            <div style="padding:10px;min-width:220px;">
-                                <div style="font-weight:bold;font-size:16px;color:#2c3e50;margin-bottom:6px;border-bottom:1px solid #eee;padding-bottom:4px;">
-                                    ${activity.attraction ? activity.attraction.name : activity.description.split('：')[0]}
-                                </div>
-                                <div style="font-size:13px;color:#666;margin-bottom:4px;">
-                                    <span style="color:${dayColor};font-weight:bold;">Day ${day.day}</span> 
-                                    <span style="margin:0 5px;">|</span>
-                                    <i class="fa fa-clock-o"></i> ${activity.time}
-                                </div>
-                                <div style="font-size:12px;color:#888;background:#f9f9f9;padding:5px;border-radius:4px;">
-                                    <i class="fa fa-map-marker text-red-400"></i> ${activity.location || '地址信息加载中'}
-                                </div>
-                            </div>
-                        `);
-                        infoWin.setPosition(latLng);
-                    });
-
-                    routeOverlaysV2.push(marker);
-                    routeOverlaysV2.push(label);
-                    routeOverlaysV2.push(infoWin);
                 }
             });
 
-            // Draw Polyline
-            if (dayPath.length > 1) {
-                const polyline = new qq.maps.Polyline({
-                    path: dayPath,
-                    strokeColor: dayColor,
-                    strokeWeight: 6,
-                    strokeDashStyle: 'solid',
-                    map: modalMap
+            // Create Layers for this day
+            if (markerGeometries.length > 0) {
+                // Markers
+                const markerLayer = new TMap.MultiMarker({
+                    map: modalMap,
+                    styles: {
+                        'marker': new TMap.MarkerStyle({
+                            width: 25, height: 35, anchor: { x: 12, y: 35 },
+                            src: 'https://mapapi.qq.com/web/lbs/javascriptGL/demo/img/markerDefault.png'
+                        })
+                    },
+                    geometries: markerGeometries
                 });
-                routeOverlaysV2.push(polyline);
+                routeOverlaysV2.push(markerLayer);
 
-                // Add Transport Labels (Midpoints)
-                for (let i = 0; i < dayPath.length - 1; i++) {
-                    const p1 = dayPath[i];
-                    const p2 = dayPath[i + 1];
-                    const midLat = (p1.getLat() + p2.getLat()) / 2;
-                    const midLng = (p1.getLng() + p2.getLng()) / 2;
+                // Labels
+                const labelStyles = {};
+                labelStyles['style_' + globalDayIndex] = new TMap.LabelStyle({
+                    color: '#ffffff',
+                    size: 14,
+                    offset: { x: 0, y: -40 },
+                    backgroundColor: dayColor,
+                    borderRadius: 4,
+                    padding: "4px"
+                });
+                labelStyles['style_food'] = new TMap.LabelStyle({
+                    color: '#ffffff',
+                    size: 14,
+                    offset: { x: 0, y: -40 },
+                    backgroundColor: '#ef4444',
+                    borderRadius: 4,
+                    padding: "4px"
+                });
 
-                    // Only add if distance is significant > 0.005 deg (~500m) to avoid clutter
-                    if (Math.abs(p1.getLat() - p2.getLat()) > 0.005 || Math.abs(p1.getLng() - p2.getLng()) > 0.005) {
-                        const transportLabel = new qq.maps.Label({
-                            position: new qq.maps.LatLng(midLat, midLng),
+                const labelLayer = new TMap.MultiLabel({
+                    map: modalMap,
+                    styles: labelStyles,
+                    geometries: labelGeometries
+                });
+                routeOverlaysV2.push(labelLayer);
+                
+                // Add Click Event for InfoWindow
+                markerLayer.on('click', function(evt) {
+                    const geometry = evt.geometry;
+                    const parts = geometry.id.split('_');
+                    const aIdx = parseInt(parts[2]);
+                    const activity = day.activities[aIdx];
+                    
+                    if(activity) {
+                        const infoWin = new TMap.InfoWindow({
                             map: modalMap,
-                            content: `<div style='background:rgba(255,255,255,0.9);padding:2px 6px;border-radius:12px;border:1px solid #ccc;font-size:10px;color:#555;box-shadow:0 1px 2px rgba(0,0,0,0.1);'><i class='fa fa-arrow-down'></i> 交通</div>`,
-                            style: { border: "none", backgroundColor: "transparent" },
-                            offset: new qq.maps.Size(-25, -12)
+                            position: geometry.position,
+                            content: `
+                                <div style="padding:10px;min-width:200px;">
+                                    <div style="font-weight:bold;margin-bottom:5px;">${activity.attraction ? activity.attraction.name : (activity.description ? activity.description.split('：')[0] : '活动')}</div>
+                                    <div style="font-size:12px;color:#666;">
+                                        <i class="fa fa-clock-o"></i> ${activity.time}
+                                    </div>
+                                    <div style="font-size:12px;color:#888;margin-top:5px;">
+                                        ${activity.location || '地址信息加载中'}
+                                    </div>
+                                </div>
+                            `
                         });
-                        routeOverlaysV2.push(transportLabel);
+                        routeOverlaysV2.push(infoWin); 
                     }
-                }
+                });
+            }
+
+            // Polyline
+            if (dayPath.length > 1) {
+                const polylineLayer = new TMap.MultiPolyline({
+                    map: modalMap,
+                    styles: {
+                        'pl': new TMap.PolylineStyle({
+                            color: dayColor,
+                            width: 6,
+                            showArrow: true
+                        })
+                    },
+                    geometries: [{
+                        id: `line_${day.day}`,
+                        styleId: 'pl',
+                        paths: dayPath
+                    }]
+                });
+                routeOverlaysV2.push(polylineLayer);
             }
         });
 
-        if (path.length > 0) {
-            modalMap.fitBounds(latLngBounds);
+        if (hasPoints) {
+            modalMap.fitBounds(bounds, { padding: 80 });
         } else {
-            alert("未找到有效的地图坐标点");
+            // alert("未找到有效的地图坐标点"); // Optional: suppress alert to avoid annoyance
         }
     };
     // --- 悬浮音乐播放器逻辑 ---
@@ -3272,8 +3340,38 @@ document.addEventListener('DOMContentLoaded', function () {
         const sendBtn = document.getElementById('send-chat-btn');
         const input = document.getElementById('chat-input');
         const messages = document.getElementById('chat-messages');
+        const hideBtn = document.getElementById('hide-food-consultant');
+        const showBtn = document.getElementById('show-food-consultant');
 
         if (!btn || !modal) return;
+
+        // Hide Button Logic
+        if (hideBtn) {
+            hideBtn.addEventListener('click', (e) => {
+                e.stopPropagation(); // 防止触发打开弹窗
+                btn.classList.add('hidden');
+                if (showBtn) showBtn.classList.remove('hidden');
+                localStorage.setItem('food_consultant_hidden', 'true');
+            });
+        }
+
+        // Restore Button Logic
+        if (showBtn) {
+            showBtn.addEventListener('click', () => {
+                btn.classList.remove('hidden');
+                showBtn.classList.add('hidden');
+                localStorage.setItem('food_consultant_hidden', 'false');
+                // Auto open chat
+                modal.classList.remove('hidden');
+                setTimeout(() => modal.classList.remove('scale-0'), 10);
+            });
+            
+            // Check initial state
+            if (localStorage.getItem('food_consultant_hidden') === 'true') {
+                btn.classList.add('hidden');
+                showBtn.classList.remove('hidden');
+            }
+        }
 
         // Toggle Modal
         btn.addEventListener('click', () => {
@@ -3285,6 +3383,57 @@ document.addEventListener('DOMContentLoaded', function () {
             modal.classList.add('scale-0');
             setTimeout(() => modal.classList.add('hidden'), 300);
         });
+
+        // Add to Trip Function (Global)
+        window.addFoodToTrip = function(name, address) {
+            if (!window.currentTripData) {
+                alert('请先在上方生成一个行程，然后再添加美食。');
+                // Scroll to form
+                document.getElementById('routes').scrollIntoView({ behavior: 'smooth' });
+                return;
+            }
+
+            // Simple Logic: Add to Day 1 Lunch or Dinner, or append as snack
+            // For now, let's append to Day 1 as a "Special Snack"
+            const day1 = window.currentTripData.daily_itineraries[0];
+            if (!day1) return;
+
+            const newActivity = {
+                time: "推荐美食",
+                location: address || name,
+                description: "打卡美食：" + name,
+                type: "food",
+                name: name,
+                attraction: {
+                    name: name,
+                    description: "来自美食顾问的特别推荐",
+                    address: address
+                }
+            };
+
+            // Add to activities list
+            day1.activities.push(newActivity);
+
+            // Re-render
+            const routeContainer = document.getElementById('generated-route-container');
+            if (routeContainer) {
+                routeContainer.innerHTML = createRouteContentFromAPI(window.currentTripData);
+                addTripButtonsEventListeners(window.currentTripData);
+            }
+
+            // Show Feedback
+            alert(`已将 "${name}" 添加到 Day 1 行程中！`);
+            
+            // Close chat slightly to show result
+            // modal.classList.add('scale-0');
+            // setTimeout(() => modal.classList.add('hidden'), 300);
+            
+            // Scroll to Day 1
+            setTimeout(() => {
+                const day1El = document.getElementById('day-0');
+                if (day1El) day1El.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 500);
+        };
 
         // Send Message
         const sendMessage = async () => {
@@ -3316,9 +3465,14 @@ document.addEventListener('DOMContentLoaded', function () {
                         <div class="bg-white border border-gray-200 rounded-lg p-3 mt-2 shadow-sm">
                             <div class="font-bold text-stone-blue">${intent.keyword}</div>
                             <div class="text-xs text-gray-500 mb-2">区域: ${intent.region}</div>
-                            <button onclick="searchOnModalMap('${intent.keyword}')" class="w-full bg-palace-red text-white text-xs py-2 rounded hover:bg-stone-blue transition-colors">
-                                <i class="fa fa-map-marker mr-1"></i> 在地图中查找
-                            </button>
+                            <div class="grid grid-cols-2 gap-2 mt-2">
+                                <button onclick="searchOnModalMap('${intent.keyword}')" class="bg-gray-100 text-gray-600 text-xs py-2 rounded hover:bg-gray-200 transition-colors">
+                                    <i class="fa fa-map-marker mr-1"></i> 看位置
+                                </button>
+                                <button onclick="window.addFoodToTrip('${intent.keyword}', '${intent.region}')" class="bg-palace-red text-white text-xs py-2 rounded hover:bg-stone-blue transition-colors">
+                                    <i class="fa fa-plus-circle mr-1"></i> 加入行程
+                                </button>
+                            </div>
                         </div>
                     `);
                 } else {
