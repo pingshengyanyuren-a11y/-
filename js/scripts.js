@@ -399,12 +399,12 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     // 在地图上定位指定景点
-    window.locateOnMap = function (attractionName, attractionId = null) {
+    window.locateOnMap = function (attractionName, attractionId = null, type = 'attraction') {
         if (!map) {
             const mapContainer = document.getElementById('attractions-map');
             if (mapContainer) {
                 initMap();
-                setTimeout(() => locateOnMap(attractionName, attractionId), 1000);
+                setTimeout(() => locateOnMap(attractionName, attractionId, type), 1000);
                 mapContainer.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 return;
             } else {
@@ -418,12 +418,24 @@ document.addEventListener('DOMContentLoaded', function () {
             mapElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
 
-        const attraction = allAttractions.find(att => att.name === attractionName || att.id === attractionId);
-        if (!attraction) return;
+        let item = null;
+        if (type === 'food') {
+             // 模糊匹配美食
+             item = allFood.find(f => f.name === attractionName || f.id === attractionId);
+        } else {
+             item = allAttractions.find(att => att.name === attractionName || att.id === attractionId);
+        }
+        
+        if (!item) {
+             // 尝试跨类别查找
+             item = allAttractions.find(att => att.name === attractionName) || allFood.find(f => f.name === attractionName);
+        }
+
+        if (!item) return;
 
         // 获取坐标 (优先使用预设坐标)
-        const lat = attraction.location ? attraction.location.lat : 32.0603;
-        const lng = attraction.location ? attraction.location.lng : 118.7969;
+        const lat = item.location ? item.location.lat : (item.latitude || 32.0603);
+        const lng = item.location ? item.location.lng : (item.longitude || 118.7969);
         const targetPos = new TMap.LatLng(lat, lng);
 
         // 使用 easeTo 实现 3D 飞行跳转
@@ -438,8 +450,8 @@ document.addEventListener('DOMContentLoaded', function () {
         if (infoWindow) {
             infoWindow.setContent(`
                 <div style="padding: 10px;">
-                    <h4 style="margin:0;color:#3D5A80;font-weight:bold;">${attraction.name}</h4>
-                    <p style="margin:5px 0 0 0;font-size:12px;color:#666;">${attraction.address || ''}</p>
+                    <h4 style="margin:0;color:#3D5A80;font-weight:bold;">${item.name}</h4>
+                    <p style="margin:5px 0 0 0;font-size:12px;color:#666;">${item.address || item.description?.substring(0, 30) + '...' || ''}</p>
                 </div>
             `);
             infoWindow.setPosition(targetPos);
@@ -509,6 +521,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 .then(data => {
                     allFood = data.food || [];
                     renderFood(allFood);
+                    // 刷新地图标记，确保美食也能显示
+                    if (map) addAllMarkers();
                     // 初始化AI美食顾问
                     setupAIFoodConsultant();
                 })
@@ -894,8 +908,14 @@ document.addEventListener('DOMContentLoaded', function () {
                                 <i class="fa fa-star text-yellow-400 mr-1"></i>
                                 <span class="font-medium">${food.rating}</span>
                             </div>
-                            <div class="text-palace-red font-bold">
-                                ${food.price}
+                            <div class="flex items-center space-x-2">
+                                <div class="text-palace-red font-bold">
+                                    ${food.price}
+                                </div>
+                                <button class="px-2 py-1 bg-stone-blue/10 text-stone-blue rounded hover:bg-stone-blue hover:text-white transition-colors text-xs font-bold" 
+                                    onclick="window.locateOnMap('${food.name}', null, 'food')">
+                                    <i class="fa fa-map-marker"></i>
+                                </button>
                             </div>
                         </div>
                     </div>
