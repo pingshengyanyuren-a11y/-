@@ -497,6 +497,8 @@ ${availableAttractionsList}
 及美食: 鸭血粉丝汤, 盐水鸭, 汤包, 梅花糕, 皮肚面。
 
 用户: ${days}天, 偏好${interests.join(',')}, 预算${budget}。
+**特殊需求**: "${specialNeeds || '无'}" (请务必严格遵守此需求！例如：若用户说'不想爬山'，则绝不能安排紫金山、中山陵等山岳类景点；若用户说'适合老人'，则应避免高强度步行)
+
 请规划行程。
 **必须返回纯JSON**，格式:
 {
@@ -512,7 +514,7 @@ ${availableAttractionsList}
   ],
   "tips": ["贴士1", "贴士2"]
 }
-规则：每天安排2-3个景点。`;
+规则：每天安排2-3个景点。景点必须从上述列表中选择 ID。`;
 
         // 调用 LLM (Gemini)
         const prompt = systemPrompt + "\n\n请生成纯JSON行程。";
