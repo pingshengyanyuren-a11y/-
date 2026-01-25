@@ -421,19 +421,23 @@
                             viewMode: '3D',
                             baseMap: {
                                 type: 'vector',
-                                features: ['base', 'building3d']
+                                features: ['base', 'building3d', 'point', 'label'] // 启用 POI
                             }
                         });
+
+                        // 简单的 SVG Marker 生成器
+                        const createMarkerIcon = (color) => {
+                            const svg = `<svg width="26" height="36" viewBox="0 0 26 36" xmlns="http://www.w3.org/2000/svg"><path d="M13 0C5.82 0 0 5.82 0 13c0 9.75 13 23 13 23s13-13.25 13-23C26 5.82 20.18 0 13 0z" fill="${color}"/><circle cx="13" cy="13" r="5" fill="white"/></svg>`;
+                            return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+                        };
 
                         // 创建 MultiMarker
                         new TMap.MultiMarker({
                             map: map,
                             styles: {
                                 'default': new TMap.MarkerStyle({
-                                    width: 26,
-                                    height: 36,
-                                    anchor: { x: 13, y: 36 },
-                                    src: 'https://mapapi.qq.com/web/lbs/javascriptGL/demo/img/markerDefault.png'
+                                    width: 26, height: 36, anchor: { x: 13, y: 36 },
+                                    src: createMarkerIcon('#C41E3A') // 默认红色
                                 })
                             },
                             geometries: [{

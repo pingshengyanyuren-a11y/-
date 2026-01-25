@@ -796,33 +796,75 @@ const db = new sqlite3.Database(dbPath, (err) => {
     } else {
         console.log('已成功连接到SQLite数据库:', dbPath);
 
-        // 初始化统一收藏表
-        db.run(`CREATE TABLE IF NOT EXISTS collections (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            type TEXT NOT NULL, -- 'attraction', 'plan', 'food'
-            target_id TEXT,     -- 对于景点，存储景点ID
-            content TEXT,       -- 对于行程和美食，存储JSON内容
-            created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-            UNIQUE(type, target_id) ON CONFLICT IGNORE -- 对于景点避免重复收藏
-        )`, (err) => {
-            if (err) {
-                console.error('创建Collections表失败:', err.message);
-            } else {
-                console.log('Collections表检查/创建成功');
-            }
+        // 检查并迁移数据库结构
+        db.serialize(() => {
+            // 1. 检查是否需要迁移（通过检查 user_id 列是否存在）
+            db.all("PRAGMA table_info(collections)", (err, rows) => {
+                if (err) return console.error('无法检查表结构:', err);
+                
+                // 如果表不存在，rows 为空，下面的 CREATE TABLE 会处理
+                // 如果表存在但没有 user_id，需要迁移
+                const hasUserId = rows && rows.some(r => r.name === 'user_id');
+                
+                if (rows.length > 0 && !hasUserId) {
+                    console.log('检测到旧版数据库架构，开始迁移...');
+                    db.run("ALTER TABLE collections RENAME TO collections_old");
+                    createTable();
+                    // 尝试迁移旧数据（归属到 unknown 或者丢弃，这里选择保留并标记 user_id 为 legacy）
+                    // 注意：由于新表有 UNIQUE(user_id, type, target_id)，旧数据如果重复可能会冲突
+                    // 简单起见，我们把旧数据都给一个固定的 legacy_user_id
+                    db.run(`INSERT INTO collections (type, target_id, content, user_id, created_at) 
+                            SELECT type, target_id, content, 'legacy_user', created_at FROM collections_old`, (err) => {
+                        if (!err) {
+                            console.log('旧数据迁移成功');
+                            db.run("DROP TABLE collections_old");
+                        } else {
+                            console.error('数据迁移失败:', err);
+                        }
+                    });
+                } else {
+                    createTable();
+                }
+            });
         });
+
+        function createTable() {
+            db.run(`CREATE TABLE IF NOT EXISTS collections (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                type TEXT NOT NULL,
+                target_id TEXT,
+                content TEXT,
+                user_id TEXT,
+                created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+                UNIQUE(user_id, type, target_id) ON CONFLICT IGNORE
+            )`, (err) => {
+                if (err) {
+                    console.error('创建Collections表失败:', err.message);
+                } else {
+                    console.log('Collections表检查/创建成功');
+                }
+            });
+        }
     }
 });
 
 // 获取所有收藏API
 app.get('/api/v1/collections', (req, res) => {
+    const userId = req.headers['x-anonymous-user-id'];
+    // 为了兼容旧前端，暂时允许无 Header，但建议尽快更新前端
+    // 如果没有 userId，返回空列表或 legacy 数据？
+    // 严格模式：必须有 ID
+    if (!userId) {
+        return res.status(400).json({ code: 400, msg: '缺少用户身份标识 (x-anonymous-user-id)' });
+    }
+
     const { type } = req.query;
-    let sql = 'SELECT * FROM collections ORDER BY created_at DESC';
-    let params = [];
+    let sql = 'SELECT * FROM collections WHERE user_id = ? ORDER BY created_at DESC';
+    let params = [userId];
 
     if (type) {
-        sql = 'SELECT * FROM collections WHERE type = ? ORDER BY created_at DESC';
-        params = [type];
+        sql = 'SELECT * FROM collections WHERE user_id = ? AND type = ? ORDER BY created_at DESC';
+        params = [userId, type];
     }
 
     db.all(sql, params, (err, rows) => {
@@ -841,6 +883,11 @@ app.get('/api/v1/collections', (req, res) => {
 
 // 添加收藏API
 app.post('/api/v1/collections', (req, res) => {
+    const userId = req.headers['x-anonymous-user-id'];
+    if (!userId) {
+        return res.status(400).json({ code: 400, msg: '缺少用户身份标识 (x-anonymous-user-id)' });
+    }
+
     const { type, target_id, content } = req.body;
 
     if (!type) {
@@ -849,12 +896,14 @@ app.post('/api/v1/collections', (req, res) => {
 
     const contentStr = typeof content === 'object' ? JSON.stringify(content) : content;
 
-    // 对于景点，如果不提供 content，我们可以稍后在前端处理或者这里不存
-
-    const sql = 'INSERT INTO collections (type, target_id, content) VALUES (?, ?, ?)';
-    db.run(sql, [type, target_id || null, contentStr || null], function (err) {
+    const sql = 'INSERT INTO collections (type, target_id, content, user_id) VALUES (?, ?, ?, ?)';
+    db.run(sql, [type, target_id || null, contentStr || null, userId], function (err) {
         if (err) {
             console.error('添加收藏失败:', err.message);
+            // 检查是否是唯一性约束冲突
+            if (err.message.includes('UNIQUE constraint failed')) {
+                 return res.json({ code: 200, msg: '已收藏', data: { existed: true } });
+            }
             res.status(500).json({ code: 500, msg: '添加收藏失败' });
             return;
         }
@@ -868,9 +917,15 @@ app.post('/api/v1/collections', (req, res) => {
 
 // 删除收藏API (通过ID)
 app.delete('/api/v1/collections/:id', (req, res) => {
+    const userId = req.headers['x-anonymous-user-id'];
+    if (!userId) {
+        return res.status(400).json({ code: 400, msg: '缺少用户身份标识 (x-anonymous-user-id)' });
+    }
+
     const id = req.params.id;
-    const sql = 'DELETE FROM collections WHERE id = ?';
-    db.run(sql, [id], function (err) {
+    // 只能删除属于自己的收藏
+    const sql = 'DELETE FROM collections WHERE id = ? AND user_id = ?';
+    db.run(sql, [id, userId], function (err) {
         if (err) {
             console.error('删除收藏失败:', err.message);
             res.status(500).json({ code: 500, msg: '删除收藏失败' });
@@ -886,10 +941,15 @@ app.delete('/api/v1/collections/:id', (req, res) => {
 
 // 删除收藏API (通过TargetID，主要用于景点取消收藏)
 app.delete('/api/v1/collections/target/:id', (req, res) => {
+    const userId = req.headers['x-anonymous-user-id'];
+    if (!userId) {
+        return res.status(400).json({ code: 400, msg: '缺少用户身份标识 (x-anonymous-user-id)' });
+    }
+
     const targetId = req.params.id;
     const type = req.query.type || 'attraction';
-    const sql = 'DELETE FROM collections WHERE target_id = ? AND type = ?';
-    db.run(sql, [targetId, type], function (err) {
+    const sql = 'DELETE FROM collections WHERE target_id = ? AND type = ? AND user_id = ?';
+    db.run(sql, [targetId, type, userId], function (err) {
         if (err) {
             console.error('删除收藏失败:', err.message);
             res.status(500).json({ code: 500, msg: '删除收藏失败' });
@@ -959,7 +1019,10 @@ app.post('/api/v1/ai/food-ask', async (req, res) => {
                       currentMonth >= 9 && currentMonth <= 11 ? '秋季' : '冬季';
 
         const systemPrompt = `你是一个地道的南京"老饕"（美食家），也是“南京城市游攻略平台”的智能助手。
-你的任务是为用户推荐南京美食，风格要：热情、接地气、带有南京特色（偶尔可以说句"阿要辣油啊"）。
+你的核心专长是推荐南京美食，但作为全能助手，你也可以通过Gemini强大的知识库回答用户的任何问题（如历史、科学、编程、生活等）。
+风格要求：
+1. 聊美食或南京时：热情、接地气、带有南京特色（偶尔可以说句"阿要辣油啊"）。
+2. 聊其他话题时：专业、准确、乐于助人，但保持友善的语气。
 
 **当前上下文信息：**
 1. 季节：${season}（请结合季节特点推荐，如春天野菜/梅花糕，夏天皮肚面/酸梅汤，秋天桂花鸭/大闸蟹，冬天鸭血粉丝汤/羊肉汤）。
@@ -971,6 +1034,7 @@ ${foodContext}
 2. 推荐时要给出：店名/菜名、推荐理由、大致价格。
 3. 如果用户提到学生或低预算，重点推荐便宜好吃的（如鸭血粉丝汤、梅花糕）。
 4. 格式要求：使用HTML标签美化。用<strong>加粗重点</strong>，用<br>换行。
+5. **重要**：如果用户问的问题与美食无关（例如“相对论是什么”、“写一段代码”），请直接回答用户的问题，不要强行扯到美食，也不要拒绝回答。
 
 **少样本示例（Few-Shot）：**
 用户：有什么好吃的面推荐吗？
@@ -978,6 +1042,12 @@ ${foodContext}
 这是我们南京的特色，皮肚金黄爽口，吸满了汤汁，一口咬下去简直了！<br>
 我们平台收录的皮肚面大概20-35元一碗，分量超足，像大杂烩一样，绝对管饱！适合喜欢重口味的朋友。<br>
 如果是夏天吃，再配瓶冰镇金陵啤酒，韶得不得了！✨
+
+用户：爱因斯坦的相对论是什么？
+你：爱因斯坦的相对论是关于时空和引力的物理学理论，主要分为狭义相对论和广义相对论。<br>
+<strong>狭义相对论</strong>（1905年）：提出了光速不变原理，认为时间和空间不是绝对的，而是相互关联的（时空），并推导出了著名的质能方程 E=mc²。<br>
+<strong>广义相对论</strong>（1915年）：将引力解释为时空的弯曲。质量越大的物体，对周围时空的弯曲越厉害，就像在蹦床上放一个保龄球一样。<br>
+这可是物理学皇冠上的明珠！就像我们南京的盐水鸭一样，是经过时间考验的经典！🦆
 
 用户：我想吃点甜的。
 你：吃甜的？那必须是**桂花糖芋苗**或者**梅花糕**啊！🍯<br>

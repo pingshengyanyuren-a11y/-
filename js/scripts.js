@@ -199,7 +199,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     viewMode: '3D', // 显式开启 3D 模式
                     baseMap: {
                         type: 'vector',
-                        features: ['base', 'building3d'] // 显示 3D 楼块
+                        features: ['base', 'building3d', 'point', 'label'] // 显示：基础底图、3D楼块、POI兴趣点、文字标注
                     }
                 });
 
@@ -272,6 +272,16 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
+    // 生成 SVG Marker Data URL (解决 src 图片丢失问题)
+    function createMarkerIcon(color) {
+        const svg = `
+        <svg width="26" height="36" viewBox="0 0 26 36" xmlns="http://www.w3.org/2000/svg">
+            <path d="M13 0C5.82 0 0 5.82 0 13c0 9.75 13 23 13 23s13-13.25 13-23C26 5.82 20.18 0 13 0z" fill="${color}"/>
+            <circle cx="13" cy="13" r="5" fill="white"/>
+        </svg>`;
+        return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
     // 为所有景点添加标记
     function addAllMarkers() {
         if (!map || !allAttractions || allAttractions.length === 0) return;
@@ -281,39 +291,45 @@ document.addEventListener('DOMContentLoaded', function () {
             markersLayer.setMap(null);
         }
 
-        // 定义不同分类的样式
+        // 定义不同分类的样式 (对应图例颜色)
         const styles = {
             "history": new TMap.MarkerStyle({
-                "width": 26,
-                "height": 36,
-                "anchor": { x: 13, y: 36 },
-                "src": "https://mapapi.qq.com/web/lbs/javascriptGL/demo/img/marker_red.png" // 红色 - 历史
+                "width": 26, "height": 36, "anchor": { x: 13, y: 36 },
+                "src": createMarkerIcon('#D62828') // 红色 - 历史人文
             }),
             "nature": new TMap.MarkerStyle({
-                "width": 26,
-                "height": 36,
-                "anchor": { x: 13, y: 36 },
-                "src": "https://mapapi.qq.com/web/lbs/javascriptGL/demo/img/marker_blue.png" // 蓝色 - 自然 (暂用蓝色代替绿色)
+                "width": 26, "height": 36, "anchor": { x: 13, y: 36 },
+                "src": createMarkerIcon('#4CAF50') // 绿色 - 自然景观
+            }),
+            "city": new TMap.MarkerStyle({
+                "width": 26, "height": 36, "anchor": { x: 13, y: 36 },
+                "src": createMarkerIcon('#3D5A80') // 蓝色 - 城市休闲
+            }),
+            "food": new TMap.MarkerStyle({
+                "width": 26, "height": 36, "anchor": { x: 13, y: 36 },
+                "src": createMarkerIcon('#F4A261') // 黄色 - 美食街区
             }),
             "default": new TMap.MarkerStyle({
-                "width": 26,
-                "height": 36,
-                "anchor": { x: 13, y: 36 },
-                "src": "https://mapapi.qq.com/web/lbs/javascriptGL/demo/img/markerDefault.png"
+                "width": 26, "height": 36, "anchor": { x: 13, y: 36 },
+                "src": createMarkerIcon('#9E9E9E') // 灰色 - 默认
             })
         };
 
         // 构建点数据
         const geometries = allAttractions.map(attraction => {
-            // 优先使用预设坐标，如果没有则使用默认中心点 (避免异步地理编码的复杂性)
-            // 注意：GL版高性能标记推荐直接使用经纬度，而不是每次都去查地址
             const lat = attraction.location ? attraction.location.lat : 32.0603;
             const lng = attraction.location ? attraction.location.lng : 118.7969;
             
             // 确定样式
             let styleId = "default";
-            if (attraction.category && attraction.category.includes('history')) styleId = "history";
-            else if (attraction.category && attraction.category.includes('nature')) styleId = "nature";
+            if (attraction.category) {
+                // 确保 category 可能是字符串数组或字符串
+                const cats = Array.isArray(attraction.category) ? attraction.category : [attraction.category];
+                if (cats.includes('history')) styleId = "history";
+                else if (cats.includes('nature')) styleId = "nature";
+                else if (cats.includes('city')) styleId = "city";
+                else if (cats.includes('food')) styleId = "food";
+            }
 
             return {
                 "id": attraction.id,
@@ -600,7 +616,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
                                 const response = await fetch('/api/v1/collections', {
                                     method: 'POST',
-                                    headers: { 'Content-Type': 'application/json' },
+                                    headers: UserIdentity.getAuthHeaders(),
                                     body: JSON.stringify({
                                         type: 'food',
                                         content: {
@@ -2020,7 +2036,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
                     const response = await fetch('/api/v1/collections', {
                         method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
+                        headers: UserIdentity.getAuthHeaders(),
                         body: JSON.stringify({
                             type: 'plan',
                             content: tripData

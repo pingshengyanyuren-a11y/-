@@ -295,7 +295,10 @@
         window.removeCollection = async function (id) {
             if (!confirm('确定要移除这条收藏吗？')) return;
             try {
-                const res = await fetch(`/api/v1/collections/${id}`, { method: 'DELETE' });
+                const res = await fetch(`/api/v1/collections/${id}`, { 
+                    method: 'DELETE',
+                    headers: UserIdentity.getAuthHeaders()
+                });
                 const result = await res.json();
                 if (result.code === 200) {
                     // Reload current tab
