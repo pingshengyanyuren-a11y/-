@@ -372,9 +372,51 @@ function generateDailyTheme(day, interests) {
     return baseThemes[day % baseThemes.length];
 }
 
+// 新增：AI 美食意图识别接口
+app.post('/api/v1/agent/food-intent', async (req, res) => {
+    try {
+        const { message, current_location } = req.body;
+
+        const systemPrompt = `你是一个南京美食搜索助手。请将用户的自然语言需求转换为腾讯地图API的搜索参数。
+用户输入: "${message}"
+当前位置: ${JSON.stringify(current_location || {})}
+
+请提取以下信息并返回JSON:
+1. keyword: 核心搜索词（如"鸭血粉丝汤"、"清淡美食"、"咖啡"）。若用户未明确食物，推荐"南京特色美食"。
+2. region: 默认为"南京"，如果用户指定了其他区域（如"江宁"）则更新。
+3. sort: 排序方式（默认为 "rating"，如果用户强调"最近"则为 "distance"）。
+4. reply_text: 一句简短暖心的回复（20字以内），例如"好的，正在为您寻找附近的美味鸭血粉丝汤..."。
+
+示例返回:
+{
+  "keyword": "鸭血粉丝汤",
+  "region": "南京",
+  "sort": "distance",
+  "reply_text": "收到！马上为您寻找最近的鸭血粉丝汤店。"
+}`;
+
+        const result = await jsonModel.generateContent(systemPrompt);
+        let intent = {};
+        try {
+            let raw = result.response.text().trim();
+            if (raw.startsWith('```json')) raw = raw.replace(/^```json\s*/, '').replace(/\s*```$/, '');
+            else if (raw.startsWith('```')) raw = raw.replace(/^```\s*/, '').replace(/\s*```$/, '');
+            intent = JSON.parse(raw);
+        } catch (e) {
+            console.error('Intent Parse Error:', e);
+            intent = { keyword: message, region: "南京", reply_text: "正在为您搜索..." };
+        }
+
+        res.json({ success: true, data: intent });
+    } catch (error) {
+        console.error('Food Intent Error:', error);
+        res.status(500).json({ success: false, error: 'AI服务暂时繁忙' });
+    }
+});
+
 app.post('/api/v1/agent/trip-planning', async (req, res) => {
     try {
-        const { days, budget, interests, special_needs: specialNeeds, random_seed: randomSeed } = req.body;
+        const { days, budget, interests, special_needs: specialNeeds, food_preferences: foodPreferences, random_seed: randomSeed } = req.body;
         const data = getAttractionsData();
 
         // 模拟AI思考时间
@@ -407,78 +449,21 @@ app.post('/api/v1/agent/trip-planning', async (req, res) => {
             // 预算匹配
             const priceStr = attraction.ticketPrice;
             const priceNum = parseInt(priceStr.replace(/[^\d]/g, '')) || 0;
-
-            // 处理预算
-            const budgetNum = parseInt(budget);
-            let budgetType = 'low'; // 默认为低预算
-
-            if (!isNaN(budgetNum)) {
-                // 如果预算是数字，根据预算金额调整
-                if (budgetNum >= 1000) {
-                    budgetType = 'high';
-                } else if (budgetNum >= 600) {
-                    budgetType = 'medium';
-                }
-            } else if (budget === 'medium') {
-                budgetType = 'medium';
-            } else if (budget === 'high') {
-                budgetType = 'high';
+            const dailyBudget = budget / days;
+            
+            // 如果门票价格超过日预算的30%，大幅扣分
+            if (budget > 0 && priceNum > dailyBudget * 0.3) {
+                score -= 40;
             }
 
-            // 根据预算类型调整得分
-            if (attraction.ticketPrice === '免费') {
-                score += 10; // 免费景点额外加分
-            } else if (budgetType === 'high') {
-                // 高预算，价格不影响得分
-            } else if (budgetType === 'medium') {
-                if (priceNum > 100) {
-                    score -= (priceNum - 100) / 5; // 超过100元，每多5元减1分
-                }
-            } else {
-                if (priceNum > 50) {
-                    score -= (priceNum - 50) / 2; // 超过50元，每多2元减1分
-                }
-            }
-
-            return {
-                attraction,
-                score,
-                priceNum
-            };
+            return { attraction, score };
         });
 
-        // 1.2 特殊需求处理
-        let filteredAttractions = scoredAttractions.filter(item => {
-            const attraction = item.attraction;
+        // 1.2 排序取前25个
+        scoredAttractions.sort((a, b) => b.score - a.score);
+        const topAttractions = scoredAttractions.slice(0, 25).map(item => item.attraction);
 
-            // 处理特殊需求
-            if (specialNeeds) {
-                const needs = specialNeeds.toLowerCase();
-
-                // 示例：处理"不爬山"需求
-                if (needs.includes('不爬山') && attraction.category.includes('nature')) {
-                    // 可以根据实际情况添加更复杂的逻辑
-                    // 这里简化处理，假设所有自然景点都需要爬山
-                    return false;
-                }
-
-                // 示例：处理"适合老人"需求
-                if (needs.includes('适合老人') && attraction.category.includes('nature')) {
-                    // 简化处理，假设自然景点不适合老人
-                    return false;
-                }
-            }
-
-            return true;
-        });
-
-        // 1.3 根据得分排序
-        filteredAttractions.sort((a, b) => b.score - a.score);
-        const topAttractions = filteredAttractions.map(item => item.attraction);
-
-
-
-        // 3. 智能行程规划 (AI + Algo)
+        // 3. 智能行程规划 (AI)
         // --------------------
 
         // 读取包含坐标的数据
@@ -488,33 +473,36 @@ app.post('/api/v1/agent/trip-planning', async (req, res) => {
         const allFood = foodData.food;
 
         // 构建 Prompt 让 AI 选择
-        // 性能优化：只发送评分最高的20个景点给AI，大幅减少Token消耗，提升生成速度 (<20s)
-        const availableAttractionsList = topAttractions.slice(0, 25).map(a => `${a.id}:${a.name}`).join('\n');
+        const availableAttractionsList = topAttractions.map(a => `${a.id}:${a.name}`).join('\n');
 
         const systemPrompt = `你是一个专业的南京旅行规划师。
 现有景点:
 ${availableAttractionsList}
-及美食: 鸭血粉丝汤, 盐水鸭, 汤包, 梅花糕, 皮肚面。
 
 用户: ${days}天, 偏好${interests.join(',')}, 预算${budget}。
+美食偏好: ${foodPreferences ? foodPreferences.join(',') : '无'}。
 **特殊需求**: "${specialNeeds || '无'}" (请务必严格遵守此需求！例如：若用户说'不想爬山'，则绝不能安排紫金山、中山陵等山岳类景点；若用户说'适合老人'，则应避免高强度步行)
 
 请规划行程。
 **必须返回纯JSON**，格式:
 {
   "theme": "主题名称",
+  "compliance_note": "一段简短说明，解释你如何满足了用户的特殊需求（例如：'已为您避开所有山岳景点，并推荐了清淡饮食'）",
   "daily_itineraries": [
     {
       "day": 1,
       "title": "Day 1标题",
       "attraction_ids": ["ID1", "ID2"],
-      "lunch": "推荐美食名",
-      "dinner": "晚餐建议"
+      "lunch": { "name": "具体餐厅名(如:回味鸭血粉丝汤)", "reason": "推荐理由" },
+      "dinner": { "name": "具体餐厅名", "reason": "推荐理由" }
     }
   ],
   "tips": ["贴士1", "贴士2"]
 }
-规则：每天安排2-3个景点。景点必须从上述列表中选择 ID。`;
+规则：
+1. 每天安排2-3个景点。景点必须从上述列表中选择 ID。
+2. **餐饮推荐必须具体到店名**（例如推荐“奇芳阁”而不是“小吃”），并符合用户的美食偏好（如辣/不辣/清真）。
+3. 行程顺序应符合地理逻辑和时间逻辑（如：夫子庙适合晚上，晨练适合公园）。`;
 
         // 调用 LLM (Gemini)
         const prompt = systemPrompt + "\n\n请生成纯JSON行程。";
@@ -545,31 +533,7 @@ ${availableAttractionsList}
             return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
         };
 
-        const optimizeDailyRoute = (ids) => {
-            if (!ids || ids.length <= 1) return ids;
-            let points = ids.map(id => allAttractions.find(a => a.id == id)).filter(Boolean);
-            if (points.length === 0) return [];
-
-            // 简单的逻辑：以最北的点开始（纬度最大）
-            points.sort((a, b) => b.location.lat - a.location.lat);
-            const start = points[0];
-
-            const sorted = [start];
-            const remaining = points.slice(1);
-
-            while (remaining.length > 0) {
-                const current = sorted[sorted.length - 1];
-                let nearestIdx = -1;
-                let minDst = Infinity;
-                remaining.forEach((p, idx) => {
-                    const d = calculateDistance(current.location, p.location);
-                    if (d < minDst) { minDst = d; nearestIdx = idx; }
-                });
-                sorted.push(remaining[nearestIdx]);
-                remaining.splice(nearestIdx, 1);
-            }
-            return sorted.map(a => a.id);
-        };
+        // 4. (已移除) 贪心算法，直接使用AI的排序
 
         // 5. 构建响应
         // 安全检查：确保 aiPlan.daily_itineraries 存在且为数组
@@ -580,8 +544,8 @@ ${availableAttractionsList}
                 day: 1,
                 title: "南京精华一日游",
                 attraction_ids: topAttractions.slice(0, 3).map(a => a.id),
-                lunch: "鸭血粉丝汤",
-                dinner: "南京大排档"
+                lunch: { name: "鸭血粉丝汤", reason: "经典南京小吃" },
+                dinner: { name: "南京大排档", reason: "汇聚金陵美食" }
             }];
         }
 
@@ -589,14 +553,8 @@ ${availableAttractionsList}
             // 确保ID是字符串
             const rawIds = (dayPlan.attraction_ids || []).map(String);
             
-            // 安全检查：如果优化路径失败（例如ID不存在），则使用原始ID
-            let sortedIds = [];
-            try {
-                sortedIds = optimizeDailyRoute(rawIds);
-            } catch (e) {
-                console.warn('路径优化失败，使用原始顺序', e);
-                sortedIds = rawIds;
-            }
+            // 直接使用AI生成的顺序，不再重排
+            const sortedIds = rawIds;
 
             const activities = [];
             sortedIds.forEach((id, idx) => {
@@ -627,31 +585,51 @@ ${availableAttractionsList}
 
             // 插入午餐
             if (dayPlan.lunch) {
-                // 尝试找到对应的美食坐标
-                const foodItem = allFood.find(f => dayPlan.lunch.includes(f.name));
+                const lunchName = typeof dayPlan.lunch === 'object' ? dayPlan.lunch.name : dayPlan.lunch;
+                const lunchReason = typeof dayPlan.lunch === 'object' ? dayPlan.lunch.reason : 'AI推荐';
+
+                // 尝试找到对应的美食坐标 (from generic DB as fallback)
+                const foodItem = allFood.find(f => lunchName.includes(f.name));
                 const refLoc = activities[0] ? activities[0] : { lat: 32.06, lng: 118.79 };
 
                 activities.splice(Math.ceil(activities.length / 2), 0, {
                     time: 'noon',
                     type: 'food',
-                    description: `推荐午餐: ${dayPlan.lunch}`,
-                    location: foodItem ? '特色美食' : '周边餐饮',
-                    tips: ['地道风味'],
+                    name: lunchName, // 传递真实店名供前端搜索
+                    description: `推荐午餐: ${lunchName}`,
+                    location: '点击查看实时位置',
+                    tips: [lunchReason],
                     lat: foodItem ? foodItem.location.lat : refLoc.lat,
                     lng: foodItem ? foodItem.location.lng : refLoc.lng
                 });
             }
 
             // 晚上
-            activities.push({
-                time: 'evening',
-                type: 'leisure',
-                description: dayPlan.dinner || '建议自由活动',
-                location: '市区',
-                tips: ['享受南京夜生活'],
-                lat: 32.0210, // 夫子庙中心
-                lng: 118.7885
-            });
+            if (dayPlan.dinner) {
+                const dinnerName = typeof dayPlan.dinner === 'object' ? dayPlan.dinner.name : dayPlan.dinner;
+                const dinnerReason = typeof dayPlan.dinner === 'object' ? dayPlan.dinner.reason : 'AI推荐';
+
+                activities.push({
+                    time: 'evening',
+                    type: 'food',
+                    name: dinnerName,
+                    description: `推荐晚餐: ${dinnerName}`,
+                    location: '点击查看实时位置',
+                    tips: [dinnerReason],
+                    lat: 32.0210, 
+                    lng: 118.7885
+                });
+            } else {
+                activities.push({
+                    time: 'evening',
+                    type: 'leisure',
+                    description: '建议自由活动',
+                    location: '市区',
+                    tips: ['享受南京夜生活'],
+                    lat: 32.0210,
+                    lng: 118.7885
+                });
+            }
 
             return {
                 day: dayPlan.day,
@@ -796,75 +774,33 @@ const db = new sqlite3.Database(dbPath, (err) => {
     } else {
         console.log('已成功连接到SQLite数据库:', dbPath);
 
-        // 检查并迁移数据库结构
-        db.serialize(() => {
-            // 1. 检查是否需要迁移（通过检查 user_id 列是否存在）
-            db.all("PRAGMA table_info(collections)", (err, rows) => {
-                if (err) return console.error('无法检查表结构:', err);
-                
-                // 如果表不存在，rows 为空，下面的 CREATE TABLE 会处理
-                // 如果表存在但没有 user_id，需要迁移
-                const hasUserId = rows && rows.some(r => r.name === 'user_id');
-                
-                if (rows.length > 0 && !hasUserId) {
-                    console.log('检测到旧版数据库架构，开始迁移...');
-                    db.run("ALTER TABLE collections RENAME TO collections_old");
-                    createTable();
-                    // 尝试迁移旧数据（归属到 unknown 或者丢弃，这里选择保留并标记 user_id 为 legacy）
-                    // 注意：由于新表有 UNIQUE(user_id, type, target_id)，旧数据如果重复可能会冲突
-                    // 简单起见，我们把旧数据都给一个固定的 legacy_user_id
-                    db.run(`INSERT INTO collections (type, target_id, content, user_id, created_at) 
-                            SELECT type, target_id, content, 'legacy_user', created_at FROM collections_old`, (err) => {
-                        if (!err) {
-                            console.log('旧数据迁移成功');
-                            db.run("DROP TABLE collections_old");
-                        } else {
-                            console.error('数据迁移失败:', err);
-                        }
-                    });
-                } else {
-                    createTable();
-                }
-            });
+        // 初始化统一收藏表
+        db.run(`CREATE TABLE IF NOT EXISTS collections (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            type TEXT NOT NULL, -- 'attraction', 'plan', 'food'
+            target_id TEXT,     -- 对于景点，存储景点ID
+            content TEXT,       -- 对于行程和美食，存储JSON内容
+            created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+            UNIQUE(type, target_id) ON CONFLICT IGNORE -- 对于景点避免重复收藏
+        )`, (err) => {
+            if (err) {
+                console.error('创建Collections表失败:', err.message);
+            } else {
+                console.log('Collections表检查/创建成功');
+            }
         });
-
-        function createTable() {
-            db.run(`CREATE TABLE IF NOT EXISTS collections (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                type TEXT NOT NULL,
-                target_id TEXT,
-                content TEXT,
-                user_id TEXT,
-                created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-                UNIQUE(user_id, type, target_id) ON CONFLICT IGNORE
-            )`, (err) => {
-                if (err) {
-                    console.error('创建Collections表失败:', err.message);
-                } else {
-                    console.log('Collections表检查/创建成功');
-                }
-            });
-        }
     }
 });
 
 // 获取所有收藏API
 app.get('/api/v1/collections', (req, res) => {
-    const userId = req.headers['x-anonymous-user-id'];
-    // 为了兼容旧前端，暂时允许无 Header，但建议尽快更新前端
-    // 如果没有 userId，返回空列表或 legacy 数据？
-    // 严格模式：必须有 ID
-    if (!userId) {
-        return res.status(400).json({ code: 400, msg: '缺少用户身份标识 (x-anonymous-user-id)' });
-    }
-
     const { type } = req.query;
-    let sql = 'SELECT * FROM collections WHERE user_id = ? ORDER BY created_at DESC';
-    let params = [userId];
+    let sql = 'SELECT * FROM collections ORDER BY created_at DESC';
+    let params = [];
 
     if (type) {
-        sql = 'SELECT * FROM collections WHERE user_id = ? AND type = ? ORDER BY created_at DESC';
-        params = [userId, type];
+        sql = 'SELECT * FROM collections WHERE type = ? ORDER BY created_at DESC';
+        params = [type];
     }
 
     db.all(sql, params, (err, rows) => {
@@ -883,11 +819,6 @@ app.get('/api/v1/collections', (req, res) => {
 
 // 添加收藏API
 app.post('/api/v1/collections', (req, res) => {
-    const userId = req.headers['x-anonymous-user-id'];
-    if (!userId) {
-        return res.status(400).json({ code: 400, msg: '缺少用户身份标识 (x-anonymous-user-id)' });
-    }
-
     const { type, target_id, content } = req.body;
 
     if (!type) {
@@ -896,14 +827,12 @@ app.post('/api/v1/collections', (req, res) => {
 
     const contentStr = typeof content === 'object' ? JSON.stringify(content) : content;
 
-    const sql = 'INSERT INTO collections (type, target_id, content, user_id) VALUES (?, ?, ?, ?)';
-    db.run(sql, [type, target_id || null, contentStr || null, userId], function (err) {
+    // 对于景点，如果不提供 content，我们可以稍后在前端处理或者这里不存
+
+    const sql = 'INSERT INTO collections (type, target_id, content) VALUES (?, ?, ?)';
+    db.run(sql, [type, target_id || null, contentStr || null], function (err) {
         if (err) {
             console.error('添加收藏失败:', err.message);
-            // 检查是否是唯一性约束冲突
-            if (err.message.includes('UNIQUE constraint failed')) {
-                 return res.json({ code: 200, msg: '已收藏', data: { existed: true } });
-            }
             res.status(500).json({ code: 500, msg: '添加收藏失败' });
             return;
         }
@@ -917,15 +846,9 @@ app.post('/api/v1/collections', (req, res) => {
 
 // 删除收藏API (通过ID)
 app.delete('/api/v1/collections/:id', (req, res) => {
-    const userId = req.headers['x-anonymous-user-id'];
-    if (!userId) {
-        return res.status(400).json({ code: 400, msg: '缺少用户身份标识 (x-anonymous-user-id)' });
-    }
-
     const id = req.params.id;
-    // 只能删除属于自己的收藏
-    const sql = 'DELETE FROM collections WHERE id = ? AND user_id = ?';
-    db.run(sql, [id, userId], function (err) {
+    const sql = 'DELETE FROM collections WHERE id = ?';
+    db.run(sql, [id], function (err) {
         if (err) {
             console.error('删除收藏失败:', err.message);
             res.status(500).json({ code: 500, msg: '删除收藏失败' });
@@ -941,15 +864,10 @@ app.delete('/api/v1/collections/:id', (req, res) => {
 
 // 删除收藏API (通过TargetID，主要用于景点取消收藏)
 app.delete('/api/v1/collections/target/:id', (req, res) => {
-    const userId = req.headers['x-anonymous-user-id'];
-    if (!userId) {
-        return res.status(400).json({ code: 400, msg: '缺少用户身份标识 (x-anonymous-user-id)' });
-    }
-
     const targetId = req.params.id;
     const type = req.query.type || 'attraction';
-    const sql = 'DELETE FROM collections WHERE target_id = ? AND type = ? AND user_id = ?';
-    db.run(sql, [targetId, type, userId], function (err) {
+    const sql = 'DELETE FROM collections WHERE target_id = ? AND type = ?';
+    db.run(sql, [targetId, type], function (err) {
         if (err) {
             console.error('删除收藏失败:', err.message);
             res.status(500).json({ code: 500, msg: '删除收藏失败' });
@@ -1019,10 +937,7 @@ app.post('/api/v1/ai/food-ask', async (req, res) => {
                       currentMonth >= 9 && currentMonth <= 11 ? '秋季' : '冬季';
 
         const systemPrompt = `你是一个地道的南京"老饕"（美食家），也是“南京城市游攻略平台”的智能助手。
-你的核心专长是推荐南京美食，但作为全能助手，你也可以通过Gemini强大的知识库回答用户的任何问题（如历史、科学、编程、生活等）。
-风格要求：
-1. 聊美食或南京时：热情、接地气、带有南京特色（偶尔可以说句"阿要辣油啊"）。
-2. 聊其他话题时：专业、准确、乐于助人，但保持友善的语气。
+你的任务是为用户推荐南京美食，风格要：热情、接地气、带有南京特色（偶尔可以说句"阿要辣油啊"）。
 
 **当前上下文信息：**
 1. 季节：${season}（请结合季节特点推荐，如春天野菜/梅花糕，夏天皮肚面/酸梅汤，秋天桂花鸭/大闸蟹，冬天鸭血粉丝汤/羊肉汤）。
@@ -1034,7 +949,6 @@ ${foodContext}
 2. 推荐时要给出：店名/菜名、推荐理由、大致价格。
 3. 如果用户提到学生或低预算，重点推荐便宜好吃的（如鸭血粉丝汤、梅花糕）。
 4. 格式要求：使用HTML标签美化。用<strong>加粗重点</strong>，用<br>换行。
-5. **重要**：如果用户问的问题与美食无关（例如“相对论是什么”、“写一段代码”），请直接回答用户的问题，不要强行扯到美食，也不要拒绝回答。
 
 **少样本示例（Few-Shot）：**
 用户：有什么好吃的面推荐吗？
@@ -1042,12 +956,6 @@ ${foodContext}
 这是我们南京的特色，皮肚金黄爽口，吸满了汤汁，一口咬下去简直了！<br>
 我们平台收录的皮肚面大概20-35元一碗，分量超足，像大杂烩一样，绝对管饱！适合喜欢重口味的朋友。<br>
 如果是夏天吃，再配瓶冰镇金陵啤酒，韶得不得了！✨
-
-用户：爱因斯坦的相对论是什么？
-你：爱因斯坦的相对论是关于时空和引力的物理学理论，主要分为狭义相对论和广义相对论。<br>
-<strong>狭义相对论</strong>（1905年）：提出了光速不变原理，认为时间和空间不是绝对的，而是相互关联的（时空），并推导出了著名的质能方程 E=mc²。<br>
-<strong>广义相对论</strong>（1915年）：将引力解释为时空的弯曲。质量越大的物体，对周围时空的弯曲越厉害，就像在蹦床上放一个保龄球一样。<br>
-这可是物理学皇冠上的明珠！就像我们南京的盐水鸭一样，是经过时间考验的经典！🦆
 
 用户：我想吃点甜的。
 你：吃甜的？那必须是**桂花糖芋苗**或者**梅花糕**啊！🍯<br>

@@ -6,6 +6,7 @@ window.addEventListener('scroll', function () {
     } else {
         navbar.classList.remove('shadow-md');
     }
+
 });
 
 // 移动端菜单切换
@@ -27,6 +28,110 @@ document.addEventListener('click', function (e) {
             mobileMenu.classList.add('hidden');
         }
     }
+
+    // 美食顾问功能初始化
+    function initFoodConsultant() {
+        const btn = document.getElementById('food-consultant-btn');
+        const modal = document.getElementById('food-chat-modal');
+        const closeBtn = document.getElementById('close-chat-btn');
+        const sendBtn = document.getElementById('send-chat-btn');
+        const input = document.getElementById('chat-input');
+        const messages = document.getElementById('chat-messages');
+
+        if (!btn || !modal) return;
+
+        // Toggle Modal
+        btn.addEventListener('click', () => {
+            modal.classList.remove('hidden');
+            setTimeout(() => modal.classList.remove('scale-0'), 10);
+        });
+
+        closeBtn.addEventListener('click', () => {
+            modal.classList.add('scale-0');
+            setTimeout(() => modal.classList.add('hidden'), 300);
+        });
+
+        // Send Message
+        const sendMessage = async () => {
+            const text = input.value.trim();
+            if (!text) return;
+
+            // User Message
+            appendMessage('user', text);
+            input.value = '';
+
+            // AI Thinking
+            const loadingId = appendMessage('ai', '正在思考中...<i class="fa fa-spinner fa-spin ml-1"></i>');
+
+            try {
+                const response = await fetch('http://localhost:3000/api/v1/agent/food-intent', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: text, current_location: { lat: 32.06, lng: 118.79 } })
+                });
+
+                const result = await response.json();
+                removeMessage(loadingId);
+
+                if (result.success) {
+                    const intent = result.data;
+                    appendMessage('ai', intent.reply_text || '为您找到以下结果：');
+
+                    appendMessage('ai', `
+                        <div class="bg-white border border-gray-200 rounded-lg p-3 mt-2 shadow-sm">
+                            <div class="font-bold text-stone-blue">${intent.keyword}</div>
+                            <div class="text-xs text-gray-500 mb-2">区域: ${intent.region}</div>
+                            <button onclick="searchOnModalMap('${intent.keyword}')" class="w-full bg-palace-red text-white text-xs py-2 rounded hover:bg-stone-blue transition-colors">
+                                <i class="fa fa-map-marker mr-1"></i> 在地图中查找
+                            </button>
+                        </div>
+                    `);
+                } else {
+                    appendMessage('ai', '抱歉，我现在有点晕，请稍后再试。');
+                }
+            } catch (e) {
+                removeMessage(loadingId);
+                appendMessage('ai', '网络连接失败，请检查服务。');
+                console.error(e);
+            }
+        };
+
+        if (sendBtn) sendBtn.addEventListener('click', sendMessage);
+        if (input) input.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendMessage();
+        });
+
+        function appendMessage(role, html) {
+            const id = 'msg-' + Date.now();
+            const div = document.createElement('div');
+            div.id = id;
+            div.className = 'flex items-start ' + (role === 'user' ? 'justify-end' : '');
+            
+            if (role === 'ai') {
+                div.innerHTML = `
+                    <div class="w-8 h-8 rounded-full bg-palace-red flex items-center justify-center text-white text-xs mr-2 flex-shrink-0">AI</div>
+                    <div class="bg-white p-3 rounded-2xl rounded-tl-none shadow-sm text-sm text-gray-700 max-w-[85%] border border-gray-100">${html}</div>
+                `;
+            } else {
+                div.innerHTML = `
+                    <div class="bg-stone-blue text-white p-3 rounded-2xl rounded-tr-none shadow-md text-sm max-w-[85%]">${html}</div>
+                    <div class="w-8 h-8 rounded-full bg-stone-blue flex items-center justify-center text-white text-xs ml-2 flex-shrink-0">我</div>
+                `;
+            }
+            
+            messages.appendChild(div);
+            messages.scrollTop = messages.scrollHeight;
+            return id;
+        }
+
+        function removeMessage(id) {
+            const el = document.getElementById(id);
+            if (el) el.remove();
+        }
+    }
+
+    // 初始化美食顾问
+    initFoodConsultant();
 });
 
 // 轮播图状态变量
@@ -1408,12 +1513,18 @@ document.addEventListener('DOMContentLoaded', function () {
 
             // 获取选中的兴趣标签
             const selectedInterests = [];
-            document.querySelectorAll('input[type="checkbox"]:checked').forEach(checkbox => {
+            document.querySelectorAll('input[type="checkbox"]:not(.food-pref):checked').forEach(checkbox => {
                 selectedInterests.push(checkbox.value);
             });
 
+            // 获取选中的美食偏好
+            const foodPreferences = [];
+            document.querySelectorAll('input.food-pref:checked').forEach(checkbox => {
+                foodPreferences.push(checkbox.value);
+            });
+
             // 生成示例行程
-            generateSampleRoute(days, budget, selectedInterests, specialNeeds);
+            generateSampleRoute(days, budget, selectedInterests, specialNeeds, foodPreferences);
         });
 
         // 重置表单功能
@@ -1539,13 +1650,14 @@ document.addEventListener('DOMContentLoaded', function () {
     // 保存当前行程参数，用于重新生成
     let currentTripParams = null;
 
-    async function generateSampleRoute(days, budget, interests, specialNeeds) {
+    async function generateSampleRoute(days, budget, interests, specialNeeds, foodPreferences = []) {
         // 保存当前行程参数
         currentTripParams = {
             days: days,
             budget: budget,
             interests: interests,
-            specialNeeds: specialNeeds
+            specialNeeds: specialNeeds,
+            foodPreferences: foodPreferences
         };
 
         // 创建行程容器
@@ -1620,6 +1732,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     budget: budget,
                     interests: interests,
                     special_needs: specialNeeds,
+                    food_preferences: foodPreferences,
                     // 添加随机种子参数，确保AI生成不同的行程
                     random_seed: Math.random().toString(36).substring(2, 15)
                 }),
@@ -1750,6 +1863,12 @@ document.addEventListener('DOMContentLoaded', function () {
                         </div>
                     </div>
                     <p class="text-white/90">基于您的兴趣和需求，AI为您量身定制的南京之旅</p>
+                    ${tripData.compliance_note ? `
+                        <div class="mt-3 bg-white/20 backdrop-blur-sm p-3 rounded-lg border border-white/30">
+                            <i class="fa fa-check-circle text-green-300 mr-2"></i>
+                            <span class="text-white text-sm">${tripData.compliance_note}</span>
+                        </div>
+                    ` : ''}
                     ${tripData.interests && tripData.interests.length > 0 ? `
                         <div class="mt-4 flex flex-wrap gap-2">
                             ${tripData.interests.map(interest => {
@@ -1943,6 +2062,13 @@ document.addEventListener('DOMContentLoaded', function () {
                                                 </div>
                                             </div>
                                         </div>
+
+                                        ${activity.type === 'food' && activity.name ? `
+                                            <!-- 搜索美食按钮 -->
+                                            <button onclick="searchOnModalMap('${activity.name}')" class="mt-4 text-white hover:text-white font-medium text-sm flex items-center gap-2 px-6 py-2 bg-palace-red rounded-full hover:bg-stone-blue transition-all duration-300 shadow-md transform hover:scale-105">
+                                                <i class="fa fa-search"></i> 搜本店：${activity.name}
+                                            </button>
+                                        ` : ''}
                                     </div>
                             `;
                         }
@@ -2511,12 +2637,23 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     // 在弹窗地图上搜索 (GL版升级)
+    // 暴露给全局，以便 HTML 中的 onclick 调用
+    window.searchOnModalMap = searchOnModalMap;
+
     function searchOnModalMap(keyword) {
         if (!modalMap || !keyword) return;
+        
+        // 确保模态框可见
+        const modal = document.getElementById('map-modal');
+        if (modal && modal.classList.contains('hidden')) {
+            modal.classList.remove('hidden');
+            // Resize map after showing
+            setTimeout(() => { if(modalMap) modalMap.resize(); }, 100);
+        }
 
         // 更新标题
         const titleEl = document.getElementById('modal-map-title');
-        if (titleEl) titleEl.innerText = keyword + ' - 位置详情';
+        if (titleEl) titleEl.innerText = keyword + ' - 搜索中...';
 
         // 清除旧标记
         if (modalMarker) {
@@ -2524,8 +2661,62 @@ document.addEventListener('DOMContentLoaded', function () {
             modalMarker = null;
         }
 
-        // 使用 Geocoder 服务获取坐标 (比 Search 更适合精确点定位)
-        const geocoder = new TMap.service.Geocoder();
+        // 优先使用 Search 服务 (支持泛搜索)
+        const search = new TMap.service.Search({ pageSize: 10 });
+        search.searchRegion({
+            keyword: keyword,
+            cityName: '南京',
+            autoExtend: true
+        }).then((result) => {
+            if (result.data && result.data.length > 0) {
+                const pois = result.data;
+                
+                // 收集坐标以调整视野
+                const bounds = new TMap.LatLngBounds();
+                const geometries = pois.map((poi, i) => {
+                    bounds.extend(poi.location);
+                    return {
+                        id: String(i),
+                        styleId: 'default',
+                        position: poi.location,
+                        properties: { title: poi.title }
+                    };
+                });
+
+                // 调整地图视野
+                modalMap.fitBounds(bounds, { padding: 80 });
+
+                // 创建标记
+                modalMarker = new TMap.MultiMarker({
+                    map: modalMap,
+                    styles: {
+                        'default': new TMap.MarkerStyle({
+                            width: 30, height: 40, anchor: { x: 15, y: 40 },
+                            src: 'https://mapapi.qq.com/web/lbs/javascriptGL/demo/img/markerDefault.png' 
+                        })
+                    },
+                    geometries: geometries
+                });
+                
+                // 添加点击事件显示详情
+                modalMarker.on('click', function(evt) {
+                    const poi = pois[parseInt(evt.geometry.id)];
+                    if (titleEl) titleEl.innerText = `${poi.title} (${poi.address || '暂无地址'})`;
+                });
+
+                if (titleEl) titleEl.innerText = `找到 ${pois.length} 个 "${keyword}" 相关地点`;
+
+            } else {
+                if (titleEl) titleEl.innerText = '未找到相关结果';
+            }
+        }).catch((err) => {
+            console.error("Search failed", err);
+             if (titleEl) titleEl.innerText = '搜索失败，请重试';
+        });
+    }
+
+    /* 旧的 Geocoder 实现 (已废弃) */
+    function _old_searchOnModalMap(keyword) {
         
         // 尝试添加“南京”后缀以提高准确率
         const queryAddress = keyword.includes('南京') ? keyword : keyword + ',南京';
@@ -3072,4 +3263,108 @@ document.addEventListener('DOMContentLoaded', function () {
             });
         }
     }
+
+    // 美食顾问功能初始化
+    function initFoodConsultant() {
+        const btn = document.getElementById('food-consultant-btn');
+        const modal = document.getElementById('food-chat-modal');
+        const closeBtn = document.getElementById('close-chat-btn');
+        const sendBtn = document.getElementById('send-chat-btn');
+        const input = document.getElementById('chat-input');
+        const messages = document.getElementById('chat-messages');
+
+        if (!btn || !modal) return;
+
+        // Toggle Modal
+        btn.addEventListener('click', () => {
+            modal.classList.remove('hidden');
+            setTimeout(() => modal.classList.remove('scale-0'), 10);
+        });
+
+        closeBtn.addEventListener('click', () => {
+            modal.classList.add('scale-0');
+            setTimeout(() => modal.classList.add('hidden'), 300);
+        });
+
+        // Send Message
+        const sendMessage = async () => {
+            const text = input.value.trim();
+            if (!text) return;
+
+            // User Message
+            appendMessage('user', text);
+            input.value = '';
+
+            // AI Thinking
+            const loadingId = appendMessage('ai', '正在思考中...<i class="fa fa-spinner fa-spin ml-1"></i>');
+
+            try {
+                const response = await fetch('http://localhost:3000/api/v1/agent/food-intent', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: text, current_location: { lat: 32.06, lng: 118.79 } })
+                });
+
+                const result = await response.json();
+                removeMessage(loadingId);
+
+                if (result.success) {
+                    const intent = result.data;
+                    appendMessage('ai', intent.reply_text || '为您找到以下结果：');
+
+                    appendMessage('ai', `
+                        <div class="bg-white border border-gray-200 rounded-lg p-3 mt-2 shadow-sm">
+                            <div class="font-bold text-stone-blue">${intent.keyword}</div>
+                            <div class="text-xs text-gray-500 mb-2">区域: ${intent.region}</div>
+                            <button onclick="searchOnModalMap('${intent.keyword}')" class="w-full bg-palace-red text-white text-xs py-2 rounded hover:bg-stone-blue transition-colors">
+                                <i class="fa fa-map-marker mr-1"></i> 在地图中查找
+                            </button>
+                        </div>
+                    `);
+                } else {
+                    appendMessage('ai', '抱歉，我现在有点晕，请稍后再试。');
+                }
+            } catch (e) {
+                removeMessage(loadingId);
+                appendMessage('ai', '网络连接失败，请检查服务。');
+                console.error(e);
+            }
+        };
+
+        if (sendBtn) sendBtn.addEventListener('click', sendMessage);
+        if (input) input.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendMessage();
+        });
+
+        function appendMessage(role, html) {
+            const id = 'msg-' + Date.now();
+            const div = document.createElement('div');
+            div.id = id;
+            div.className = 'flex items-start ' + (role === 'user' ? 'justify-end' : '');
+            
+            if (role === 'ai') {
+                div.innerHTML = `
+                    <div class="w-8 h-8 rounded-full bg-palace-red flex items-center justify-center text-white text-xs mr-2 flex-shrink-0">AI</div>
+                    <div class="bg-white p-3 rounded-2xl rounded-tl-none shadow-sm text-sm text-gray-700 max-w-[85%] border border-gray-100">${html}</div>
+                `;
+            } else {
+                div.innerHTML = `
+                    <div class="bg-stone-blue text-white p-3 rounded-2xl rounded-tr-none shadow-md text-sm max-w-[85%]">${html}</div>
+                    <div class="w-8 h-8 rounded-full bg-stone-blue flex items-center justify-center text-white text-xs ml-2 flex-shrink-0">我</div>
+                `;
+            }
+            
+            messages.appendChild(div);
+            messages.scrollTop = messages.scrollHeight;
+            return id;
+        }
+
+        function removeMessage(id) {
+            const el = document.getElementById(id);
+            if (el) el.remove();
+        }
+    }
+
+    // 初始化美食顾问
+    initFoodConsultant();
 });
