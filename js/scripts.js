@@ -179,8 +179,8 @@ document.addEventListener('DOMContentLoaded', function () {
     let allFavorites = []; // 新增：存储所有的收藏ID
     let allFood = [];
     let map = null;
-    let markers = [];
-    let geocoder = null;
+    let markersLayer = null; // 用于存储 MultiMarker 图层
+    let infoWindow = null; // 全局信息窗口
 
     function initMap() {
         // 创建地图容器
@@ -189,25 +189,33 @@ document.addEventListener('DOMContentLoaded', function () {
 
         if (mapContainer) {
             try {
-                // 初始化腾讯地图
-                map = new qq.maps.Map(mapContainer, {
-                    center: new qq.maps.LatLng(32.0603, 118.7969), // 南京坐标
-                    zoom: 12,
-                    mapTypeId: qq.maps.MapTypeId.ROADMAP,
-                    zoomControlOptions: {
-                        position: qq.maps.ControlPosition.RIGHT_BOTTOM
-                    },
-                    scaleControl: true,
-                    scaleControlOptions: {
-                        position: qq.maps.ControlPosition.BOTTOM_LEFT
+                // 初始化腾讯地图 GL (3D版)
+                const center = new TMap.LatLng(32.0603, 118.7969); // 南京坐标
+                map = new TMap.Map(mapContainer, {
+                    center: center,
+                    zoom: 13,
+                    pitch: 45, // 开启 3D 俯仰角
+                    rotation: 0,
+                    viewMode: '3D', // 显式开启 3D 模式
+                    baseMap: {
+                        type: 'vector',
+                        features: ['base', 'building3d'] // 显示 3D 楼块
                     }
                 });
 
-                // 初始化地理编码器
-                geocoder = new qq.maps.Geocoder();
+                // 初始化信息窗口 (InfoWindow)
+                infoWindow = new TMap.InfoWindow({
+                    map: map,
+                    position: center,
+                    offset: { x: 0, y: -32 }, // 偏移量，避免遮挡标记
+                    visible: false // 初始隐藏
+                });
+
+                // 移除原有的控件配置，GL 版控件有默认配置，也可以后续添加
+                // map.removeControl(TMap.constants.DEFAULT_CONTROL_ID.ZOOM); 
 
                 // 地图加载完成后隐藏加载动画
-                qq.maps.event.addListener(map, 'tilesloaded', function () {
+                map.on('tilesloaded', function () {
                     if (mapLoading) {
                         mapLoading.style.opacity = '0';
                         setTimeout(() => {
@@ -220,17 +228,17 @@ document.addEventListener('DOMContentLoaded', function () {
                 // 为所有景点添加标记
                 addAllMarkers();
 
-                console.log('地图初始化成功');
+                console.log('腾讯地图 GL (3D) 初始化成功');
             } catch (error) {
                 console.error('地图初始化失败:', error);
-                let checkQQ = (typeof qq === 'undefined') ? 'Tencent Map SDK not loaded' : 'SDK Loaded';
+                let checkTMap = (typeof TMap === 'undefined') ? 'TMap SDK not loaded' : 'SDK Loaded';
                 if (mapLoading) {
                     mapLoading.innerHTML = `
                         <div class="text-center">
                             <i class="fa fa-exclamation-circle text-5xl text-red-500 mb-4"></i>
                             <p class="text-gray-600 text-lg font-medium">地图加载失败</p>
                             <p class="text-xs text-red-400 mt-2">Error: ${error.message}</p>
-                            <p class="text-xs text-gray-400">Status: ${checkQQ}</p>
+                            <p class="text-xs text-gray-400">Status: ${checkTMap}</p>
                             <p class="text-sm text-gray-500 mt-2">请检查网络或刷新重试</p>
                         </div>
                     `;
@@ -241,7 +249,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // 等待地图SDK加载
     function waitForMap(retryCount = 0) {
-        if (typeof qq !== 'undefined' && qq.maps) {
+        if (typeof TMap !== 'undefined') {
             initMap();
         } else {
             if (retryCount < 20) { // 最多等待10秒
@@ -268,86 +276,119 @@ document.addEventListener('DOMContentLoaded', function () {
     function addAllMarkers() {
         if (!map || !allAttractions || allAttractions.length === 0) return;
 
-        // 清除现有标记
-        clearMarkers();
+        // 如果已存在图层，先移除
+        if (markersLayer) {
+            markersLayer.setMap(null);
+        }
 
-        // 为每个景点创建单独的地理编码请求
-        allAttractions.forEach(attraction => {
-            // 创建独立的地理编码器实例以避免回调冲突
-            const tempGeocoder = new qq.maps.Geocoder({
-                complete: function (result) {
-                    if (result.detail.location) {
-                        const location = result.detail.location;
+        // 定义不同分类的样式
+        const styles = {
+            "history": new TMap.MarkerStyle({
+                "width": 26,
+                "height": 36,
+                "anchor": { x: 13, y: 36 },
+                "src": "https://mapapi.qq.com/web/lbs/javascriptGL/demo/img/marker_red.png" // 红色 - 历史
+            }),
+            "nature": new TMap.MarkerStyle({
+                "width": 26,
+                "height": 36,
+                "anchor": { x: 13, y: 36 },
+                "src": "https://mapapi.qq.com/web/lbs/javascriptGL/demo/img/marker_blue.png" // 蓝色 - 自然 (暂用蓝色代替绿色)
+            }),
+            "default": new TMap.MarkerStyle({
+                "width": 26,
+                "height": 36,
+                "anchor": { x: 13, y: 36 },
+                "src": "https://mapapi.qq.com/web/lbs/javascriptGL/demo/img/markerDefault.png"
+            })
+        };
 
-                        // 创建标记
-                        const marker = new qq.maps.Marker({
-                            position: location,
-                            map: map,
-                            title: attraction.name,
-                            icon: getMarkerIcon(attraction.category[0]) // 使用第一个分类作为图标颜色
-                        });
+        // 构建点数据
+        const geometries = allAttractions.map(attraction => {
+            // 优先使用预设坐标，如果没有则使用默认中心点 (避免异步地理编码的复杂性)
+            // 注意：GL版高性能标记推荐直接使用经纬度，而不是每次都去查地址
+            const lat = attraction.location ? attraction.location.lat : 32.0603;
+            const lng = attraction.location ? attraction.location.lng : 118.7969;
+            
+            // 确定样式
+            let styleId = "default";
+            if (attraction.category && attraction.category.includes('history')) styleId = "history";
+            else if (attraction.category && attraction.category.includes('nature')) styleId = "nature";
 
-                        // 创建信息窗口
-                        const infoWindow = new qq.maps.InfoWindow({
-                            content: `
-                                <div style="padding: 10px; min-width: 200px;">
-                                    <h4 style="margin: 0 0 5px 0; color: #3D5A80; font-weight: bold;">${attraction.name}</h4>
-                                    <p style="margin: 0 0 5px 0; font-size: 12px; color: #666;">${attraction.description.substring(0, 50)}...</p>
-                                    <div style="display: flex; justify-content: space-between; font-size: 12px;">
-                                        <span><i class="fa fa-star text-yellow-400"></i> ${attraction.rating}</span>
-                                        <span>${attraction.ticketPrice}</span>
-                                    </div>
-                                    <a href="attraction-detail.html?id=${attraction.id}" style="display: block; margin-top: 8px; text-align: center; color: #C41E3A; font-weight: bold; text-decoration: none;">查看详情</a>
-                                </div>
-                            `
-                        });
-
-                        // 点击标记显示信息窗口
-                        qq.maps.event.addListener(marker, 'click', function () {
-                            infoWindow.open();
-                            infoWindow.setPosition(location);
-                        });
-
-                        // 保存标记
-                        markers.push({
-                            marker: marker,
-                            infoWindow: infoWindow,
-                            attractionId: attraction.id
-                        });
-                    }
+            return {
+                "id": attraction.id,
+                "styleId": styleId,
+                "position": new TMap.LatLng(lat, lng),
+                "properties": {
+                    "title": attraction.name,
+                    "description": attraction.description,
+                    "rating": attraction.rating,
+                    "ticketPrice": attraction.ticketPrice
                 }
-            });
+            };
+        });
 
-            // 执行地理编码
-            tempGeocoder.getLocation(attraction.address + ', 南京');
+        // 创建 MultiMarker 图层
+        markersLayer = new TMap.MultiMarker({
+            map: map,
+            styles: styles,
+            geometries: geometries
+        });
+
+        // 监听点击事件
+        markersLayer.on("click", function (evt) {
+            const geometry = evt.geometry;
+            const props = geometry.properties;
+            
+            // 更新信息窗口内容
+            infoWindow.setContent(`
+                <div style="padding: 10px; min-width: 200px;">
+                    <h4 style="margin: 0 0 5px 0; color: #3D5A80; font-weight: bold;">${props.title}</h4>
+                    <p style="margin: 0 0 5px 0; font-size: 12px; color: #666;">${props.description.substring(0, 50)}...</p>
+                    <div style="display: flex; justify-content: space-between; font-size: 12px;">
+                        <span><i class="fa fa-star text-yellow-400"></i> ${props.rating}</span>
+                        <span>${props.ticketPrice}</span>
+                    </div>
+                    <a href="attraction-detail.html?id=${geometry.id}" style="display: block; margin-top: 8px; text-align: center; color: #C41E3A; font-weight: bold; text-decoration: none;">查看详情</a>
+                </div>
+            `);
+            
+            // 设置位置并显示
+            infoWindow.setPosition(geometry.position);
+            infoWindow.setVisible(true);
+
+            // 飞向该点
+            map.easeTo({
+                center: geometry.position,
+                zoom: 16,
+                pitch: 60
+            }, { duration: 1000 });
         });
     }
 
-    // 获取标记图标
+    // 获取标记图标 (V2 遗留函数，可保留空实现或移除)
     function getMarkerIcon(category) {
-        // 暂时返回null使用默认图标，防止API URL错误导致地图崩溃
         return null;
     }
 
     // 清除所有标记
     function clearMarkers() {
-        markers.forEach(item => {
-            item.marker.setMap(null);
-            item.infoWindow.close();
-        });
-        markers = [];
+        if (markersLayer) {
+            markersLayer.setMap(null);
+            markersLayer = null;
+        }
+        if (infoWindow) {
+            infoWindow.setVisible(false);
+        }
     }
 
     // 在地图上定位指定景点
     window.locateOnMap = function (attractionName, attractionId = null) {
         if (!map) {
-            // 如果地图容器存在但未初始化，尝试重新初始化
             const mapContainer = document.getElementById('attractions-map');
             if (mapContainer) {
                 initMap();
-                // 延迟一下等待地图加载
                 setTimeout(() => locateOnMap(attractionName, attractionId), 1000);
-                // 滚动到地图
                 mapContainer.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 return;
             } else {
@@ -356,67 +397,38 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         }
 
-        // 滚动到地图位置
         const mapElement = document.getElementById('attractions-map');
         if (mapElement) {
             mapElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
 
-        // 查找对应景点
         const attraction = allAttractions.find(att => att.name === attractionName || att.id === attractionId);
         if (!attraction) return;
 
-        // 使用地理编码获取景点坐标以定位
-        const locateGeocoder = new qq.maps.Geocoder({
-            complete: function (result) {
-                if (result.detail.location) {
-                    const location = result.detail.location;
+        // 获取坐标 (优先使用预设坐标)
+        const lat = attraction.location ? attraction.location.lat : 32.0603;
+        const lng = attraction.location ? attraction.location.lng : 118.7969;
+        const targetPos = new TMap.LatLng(lat, lng);
 
-                    // 缩放到该位置
-                    map.setCenter(location);
-                    map.setZoom(15);
+        // 使用 easeTo 实现 3D 飞行跳转
+        map.easeTo({
+            center: targetPos,
+            zoom: 17,
+            pitch: 60, // 俯仰角，增强 3D 感
+            rotation: 0
+        }, { duration: 1500 }); // 动画时长 1.5 秒
 
-                    // 查找对应标记并打开信息窗口
-                    const markerItem = markers.find(item => item.attractionId === attraction.id);
-                    if (markerItem) {
-                        markerItem.infoWindow.open();
-                        markerItem.infoWindow.setPosition(location);
-
-                        // 闪烁标记以吸引注意
-                        const originalIcon = markerItem.marker.getIcon();
-                        let blinkCount = 0;
-                        const blinkInterval = setInterval(() => {
-                            blinkCount++;
-                            if (blinkCount > 6) {
-                                clearInterval(blinkInterval);
-                                markerItem.marker.setIcon(originalIcon);
-                                return;
-                            }
-                            // 简单的闪烁效果
-                            markerItem.marker.setVisible(blinkCount % 2 === 0);
-                        }, 300);
-                    } else {
-                        // 如果没有现有标记，创建一个临时标记
-                        const tempMarker = new qq.maps.Marker({
-                            position: location,
-                            map: map,
-                            title: attraction.name
-                        });
-                        const tempInfo = new qq.maps.InfoWindow({
-                            content: `<div style="padding:10px;">${attraction.name}</div>`,
-                            map: map,
-                            position: location
-                        });
-                        tempInfo.open();
-                    }
-                }
-            },
-            error: function () {
-                alert('无法定位该景点位置，请稍后重试。');
-            }
-        });
-
-        locateGeocoder.getLocation(attraction.address + ', 南京');
+        // 更新并显示信息窗口
+        if (infoWindow) {
+            infoWindow.setContent(`
+                <div style="padding: 10px;">
+                    <h4 style="margin:0;color:#3D5A80;font-weight:bold;">${attraction.name}</h4>
+                    <p style="margin:5px 0 0 0;font-size:12px;color:#666;">${attraction.address || ''}</p>
+                </div>
+            `);
+            infoWindow.setPosition(targetPos);
+            infoWindow.setVisible(true);
+        }
     }
 
     // 加载所有景点数据

@@ -33,8 +33,8 @@
     </script>
     <!-- 引入外部CSS文件 -->
     <link href="./css/styles.css" rel="stylesheet">
-    <!-- 引入腾讯地图JavaScript SDK -->
-    <script src="https://map.qq.com/api/js?v=2.exp&key=OB4BZ-D4W3U-B7VVO-4PJWW-6TKDJ-WPB77"></script>
+    <!-- 引入腾讯地图JavaScript SDK GL (3D版) -->
+    <script src="https://map.qq.com/api/gljs?v=1.exp&key=OB4BZ-D4W3U-B7VVO-4PJWW-6TKDJ-WPB77&libraries=tools,service"></script>
     <!-- 动画样式 -->
     <style>
         @keyframes fadeIn {
@@ -401,64 +401,82 @@
                 });
             }
 
-            // 初始化腾讯地图
+            // 初始化腾讯地图 GL (3D)
             function initQQMap() {
-                // 创建地图实例
-                map = new qq.maps.Map(mapContainer, {
-                    center: new qq.maps.LatLng(32.0603, 118.7969), // 南京默认坐标
-                    zoom: 15,
-                    mapTypeId: qq.maps.MapTypeId.ROADMAP,
-                    zoomControlOptions: {
-                        position: qq.maps.ControlPosition.RIGHT_BOTTOM
-                    },
-                    scaleControl: true,
-                    scaleControlOptions: {
-                        position: qq.maps.ControlPosition.BOTTOM_LEFT
-                    }
-                });
-
-                // 获取景点信息
                 const attractionName = document.getElementById('attraction-name').textContent;
                 const address = document.getElementById('attraction-address').textContent;
 
-                // 使用腾讯地图的地理编码服务将地址转换为坐标
-                const geocoder = new qq.maps.Geocoder({
-                    complete: function (result) {
-                        if (result.detail.location) {
-                            // 获取坐标
-                            const location = result.detail.location;
+                // 使用 Geocoder 服务获取坐标 (GL版依然可以使用服务库)
+                const geocoder = new TMap.service.Geocoder();
+                geocoder.getLocation({ address: address + ', 南京' }).then((result) => {
+                    if (result.result && result.result.location) {
+                        const location = result.result.location;
 
-                            // 设置地图中心点
-                            map.setCenter(location);
+                        // 创建地图实例
+                        map = new TMap.Map(mapContainer, {
+                            center: location,
+                            zoom: 16,
+                            pitch: 60, // 3D 俯仰角
+                            rotation: 0,
+                            viewMode: '3D',
+                            baseMap: {
+                                type: 'vector',
+                                features: ['base', 'building3d']
+                            }
+                        });
 
-                            // 创建标记
-                            marker = new qq.maps.Marker({
+                        // 创建 MultiMarker
+                        new TMap.MultiMarker({
+                            map: map,
+                            styles: {
+                                'default': new TMap.MarkerStyle({
+                                    width: 26,
+                                    height: 36,
+                                    anchor: { x: 13, y: 36 },
+                                    src: 'https://mapapi.qq.com/web/lbs/javascriptGL/demo/img/markerDefault.png'
+                                })
+                            },
+                            geometries: [{
+                                id: 'main',
+                                styleId: 'default',
                                 position: location,
-                                map: map,
-                                title: attractionName
-                            });
+                                properties: {
+                                    title: attractionName
+                                }
+                            }]
+                        });
 
-                            // 创建信息窗口
-                            const infoWindow = new qq.maps.InfoWindow({
-                                content: `<div style="padding: 10px;"><strong>${attractionName}</strong><p>${address}</p></div>`
-                            });
+                        // 创建 InfoWindow
+                        const infoWindow = new TMap.InfoWindow({
+                            map: map,
+                            position: location,
+                            content: `<div style="padding: 10px;"><strong>${attractionName}</strong><p>${address}</p></div>`,
+                            offset: { x: 0, y: -32 }
+                        });
 
-                            // 打开信息窗口
-                            infoWindow.open(map, marker);
+                        // 简单的环绕动画
+                        let angle = 0;
+                        const animate = () => {
+                            if (!map) return;
+                            angle += 0.2;
+                            map.setRotation(angle);
+                            requestAnimationFrame(animate);
+                        };
+                        // 延迟一点开始旋转，避免刚打开就晕
+                        setTimeout(animate, 2000);
 
-                            // 点击标记时显示信息窗口
-                            qq.maps.event.addListener(marker, 'click', function () {
-                                infoWindow.open(map, marker);
-                            });
-                        } else {
-                            console.error('根据地址获取经纬度失败:', result);
-                            alert('无法获取景点位置，请稍后重试');
-                        }
+                    } else {
+                        console.error('获取位置失败');
                     }
+                }).catch((error) => {
+                    console.error('地理编码服务出错:', error);
+                    // 降级处理：使用默认坐标
+                    const defaultLoc = new TMap.LatLng(32.0603, 118.7969);
+                    map = new TMap.Map(mapContainer, {
+                        center: defaultLoc,
+                        zoom: 13
+                    });
                 });
-
-                // 发起地理编码请求
-                geocoder.getLocation(address);
             }
         }
 
