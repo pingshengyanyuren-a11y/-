@@ -900,7 +900,7 @@ app.get('/api/v1/notes', (req, res) => {
 
 // 配置 SiliconFlow AI 客户端
 const aiClient = new OpenAI({
-    apiKey: 'sk-syargqzdjykedkptlpphveknthosgtyltbnzewjzhmmxgsbl', // 用户提供的Key
+    apiKey: process.env.SILICONFLOW_API_KEY || 'sk-syargqzdjykedkptlpphveknthosgtyltbnzewjzhmmxgsbl', // 优先从环境变量读取
     baseURL: 'https://api.siliconflow.cn/v1' // 硅基流动 API 地址
 });
 
