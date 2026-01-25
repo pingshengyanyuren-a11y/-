@@ -570,6 +570,19 @@ ${availableAttractionsList}
         };
 
         // 5. 构建响应
+        // 安全检查：确保 aiPlan.daily_itineraries 存在且为数组
+        if (!aiPlan.daily_itineraries || !Array.isArray(aiPlan.daily_itineraries)) {
+            console.error('AI生成的 daily_itineraries 格式不正确:', aiPlan);
+            // 尝试从文本中恢复，或者生成一个默认的兜底行程
+            aiPlan.daily_itineraries = [{
+                day: 1,
+                title: "南京精华一日游",
+                attraction_ids: topAttractions.slice(0, 3).map(a => a.id),
+                lunch: "鸭血粉丝汤",
+                dinner: "南京大排档"
+            }];
+        }
+
         const dailyItineraries = aiPlan.daily_itineraries.map(dayPlan => {
             // 确保ID是字符串
             const rawIds = (dayPlan.attraction_ids || []).map(String);
