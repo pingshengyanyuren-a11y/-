@@ -9,9 +9,24 @@ window.addEventListener('scroll', function () {
 });
 
 // 移动端菜单切换
-document.getElementById('menu-toggle').addEventListener('click', function () {
+const menuToggle = document.getElementById('menu-toggle');
+if (menuToggle) {
+    menuToggle.addEventListener('click', function (e) {
+        e.stopPropagation();
+        const mobileMenu = document.getElementById('mobile-menu');
+        mobileMenu.classList.toggle('hidden');
+    });
+}
+
+// 点击外部关闭移动端菜单
+document.addEventListener('click', function (e) {
     const mobileMenu = document.getElementById('mobile-menu');
-    mobileMenu.classList.toggle('hidden');
+    const menuToggle = document.getElementById('menu-toggle');
+    if (mobileMenu && !mobileMenu.classList.contains('hidden')) {
+        if (!mobileMenu.contains(e.target) && !menuToggle.contains(e.target)) {
+            mobileMenu.classList.add('hidden');
+        }
+    }
 });
 
 // 轮播图状态变量
@@ -2771,6 +2786,7 @@ document.addEventListener('DOMContentLoaded', function () {
             // 设置对应的动效季节
             if (song.season) {
                 seasonalEffects.setSeason(song.season);
+                localStorage.setItem('music_current_season', song.season);
             }
 
             // 保存当前歌曲索引
@@ -2781,12 +2797,9 @@ document.addEventListener('DOMContentLoaded', function () {
         function playMusic() {
             bgMusic.play().then(() => {
                 isMusicPlaying = true;
+                musicDisc.classList.remove('waiting-to-play');
                 musicDisc.classList.add('playing');
                 playPauseBtn.innerHTML = '<i class="fa fa-pause"></i>';
-                // 启动动效
-                if (seasonalEffects.isEnabled) {
-                    seasonalEffects.start();
-                }
                 localStorage.setItem('music_playing', 'true');
             }).catch(e => {
                 console.error("播放失败:", e);
@@ -2800,6 +2813,7 @@ document.addEventListener('DOMContentLoaded', function () {
             bgMusic.pause();
             isMusicPlaying = false;
             musicDisc.classList.remove('playing');
+            musicDisc.classList.remove('waiting-to-play');
             playPauseBtn.innerHTML = '<i class="fa fa-play"></i>';
             localStorage.setItem('music_playing', 'false');
         }
@@ -2814,11 +2828,19 @@ document.addEventListener('DOMContentLoaded', function () {
         // 初始化状态恢复
         const savedIndex = localStorage.getItem('music_current_index');
         const savedTime = localStorage.getItem('music_current_time');
+        const savedSeason = localStorage.getItem('music_current_season');
         const wasPlaying = localStorage.getItem('music_playing') === 'true';
         const effectsEnabled = localStorage.getItem('effects_enabled');
 
-        // 恢复动效开关状态
-        if (effectsEnabled === 'false') {
+        // 恢复动效开关状态并自动启动（解耦自音乐播放）
+        if (effectsEnabled !== 'false') {
+            // 恢复上次保存的季节
+            if (savedSeason) {
+                seasonalEffects.setSeason(savedSeason);
+            }
+            // 只要没被禁用，就直接启动背景动画
+            seasonalEffects.start();
+        } else {
             seasonalEffects.isEnabled = false;
             const toggleBtn = document.getElementById('btn-toggle-effects');
             if (toggleBtn) {
@@ -2833,15 +2855,38 @@ document.addEventListener('DOMContentLoaded', function () {
 
         loadSong(currentSongIndex);
 
-        // 等待音频元数据加载完成后再设置进度和播放
+        // 等待音频元数据加载完成后再设置进度
         const onMetadataLoaded = () => {
             if (savedTime !== null && savedTime !== 'NaN') {
                 bgMusic.currentTime = parseFloat(savedTime);
             }
 
-            // 尝试自动恢复播放
+            // 如果之前正在播放，同步视觉状态并尝试恢复
             if (wasPlaying) {
-                playMusic();
+                // 立即显示旋转动画，保持视觉连续性
+                musicDisc.classList.add('playing');
+                playPauseBtn.innerHTML = '<i class="fa fa-pause"></i>';
+                
+                // 尝试自动播放
+                bgMusic.play().then(() => {
+                    isMusicPlaying = true;
+                }).catch(() => {
+                    // 自动播放失败（通常因浏览器限制），添加全页面监听器
+                    console.log('自动播放受限，等待用户交互后恢复...');
+                    musicDisc.classList.add('waiting-to-play');
+                    playPauseBtn.innerHTML = '<i class="fa fa-play"></i>';
+                    
+                    // 创建一个一次性的全页面点击监听器
+                    const resumeHandler = () => {
+                        if (wasPlaying && !isMusicPlaying) {
+                            playMusic();
+                        }
+                        document.removeEventListener('click', resumeHandler);
+                        document.removeEventListener('touchstart', resumeHandler);
+                    };
+                    document.addEventListener('click', resumeHandler);
+                    document.addEventListener('touchstart', resumeHandler);
+                });
             }
         };
 
@@ -2852,27 +2897,26 @@ document.addEventListener('DOMContentLoaded', function () {
             bgMusic.addEventListener('loadedmetadata', onMetadataLoaded, { once: true });
         }
 
-        // 添加用户交互后的播放恢复（处理浏览器自动播放限制）
-        const autoPlayHandler = () => {
-            if (!isMusicPlaying && localStorage.getItem('music_playing') === 'true') {
+        // 唱片点击：如果在等待状态则恢复播放，否则切换播放/暂停
+        musicDisc.addEventListener('click', () => {
+            if (musicDisc.classList.contains('waiting-to-play')) {
+                // 从等待状态恢复播放
+                musicDisc.classList.remove('waiting-to-play');
                 playMusic();
-            }
-            document.removeEventListener('click', autoPlayHandler);
-        };
-        document.addEventListener('click', autoPlayHandler, { once: true });
-
-        // 按钮事件
-        playPauseBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            if (isMusicPlaying) {
+            } else if (isMusicPlaying) {
                 pauseMusic();
             } else {
                 playMusic();
             }
         });
 
-        // 唱片点击也可切换播放
-        musicDisc.addEventListener('click', () => {
+        // 播放按钮事件
+        playPauseBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            // 如果处于等待状态，先移除
+            if (musicDisc.classList.contains('waiting-to-play')) {
+                musicDisc.classList.remove('waiting-to-play');
+            }
             if (isMusicPlaying) {
                 pauseMusic();
             } else {
