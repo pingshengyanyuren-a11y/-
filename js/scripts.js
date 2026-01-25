@@ -561,75 +561,75 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // 加载所有景点数据
     async function loadAllData() {
+        // 并行加载数据，避免阻塞
         try {
-            // 加载景点数据
-            const attractionsResponse = await fetch('./data/attractions.json');
-            const attractionsData = await attractionsResponse.json();
-            allAttractions = attractionsData.attractions;
+            const [attractionsResult, notesResult, favoritesResult, foodResult] = await Promise.allSettled([
+                fetch('./data/attractions.json').then(res => res.json()),
+                fetch('/api/v1/notes').then(res => res.json()),
+                fetch('/api/v1/collections?type=attraction').then(res => res.json()),
+                fetch('data/food.json').then(res => res.json())
+            ]);
 
-            // 加载笔记数据 (从SQLite数据库API)
-            const notesResponse = await fetch('/api/v1/notes');
-            const notesResult = await notesResponse.json();
-            if (notesResult.code === 200) {
-                allNotes = notesResult.data.notes;
+            // 处理景点数据
+            if (attractionsResult.status === 'fulfilled') {
+                allAttractions = attractionsResult.value.attractions || [];
             } else {
-                console.error('加载笔记失败:', notesResult.msg);
+                console.error('加载景点数据失败:', attractionsResult.reason);
+                // 尝试使用备用数据或提示用户
+                alert('景点数据加载失败，请检查网络或刷新页面');
+            }
+
+            // 处理笔记数据
+            if (notesResult.status === 'fulfilled' && notesResult.value.code === 200) {
+                allNotes = notesResult.value.data.notes || [];
+            } else {
+                console.warn('加载笔记失败或未登录');
                 allNotes = [];
             }
 
-            // 加载收藏数据 (已迁移到统一Collections API)
-            try {
-                // 目前首页只关心景点类型的收藏，用于初始渲染爱心图标
-                const favoritesResponse = await fetch('/api/v1/collections?type=attraction');
-                const favoritesResult = await favoritesResponse.json();
-                if (favoritesResult.code === 200) {
-                    // allFavorites 存储的是 attraction_id 列表，以便快速查找
-                    allFavorites = favoritesResult.data.map(item => item.target_id);
-                } else {
-                    console.error('加载收藏失败:', favoritesResult.msg);
-                    allFavorites = [];
-                }
-            } catch (error) {
-                console.error('加载收藏出错:', error);
+            // 处理收藏数据
+            if (favoritesResult.status === 'fulfilled' && favoritesResult.value.code === 200) {
+                allFavorites = favoritesResult.value.data.map(item => item.target_id);
+            } else {
+                console.warn('加载收藏失败或未登录');
                 allFavorites = [];
             }
+            
+            // 处理美食数据
+            if (foodResult.status === 'fulfilled') {
+                allFood = foodResult.value.food || [];
+            } else {
+                console.warn('加载美食数据失败');
+                allFood = [];
+            }
 
-            // 初始化轮播图
-            renderCarousel(allAttractions);
+            // 渲染页面组件
+            if (allAttractions.length > 0) {
+                renderCarousel(allAttractions);
+                renderTop10(allAttractions);
+                renderAttractions(allAttractions);
+                // 确保所有跳转链接都正确添加
+                ensureAllLinks();
+            }
 
-            // 初始化热门景点 TOP10
-            renderTop10(allAttractions);
-
-            // 初始化景点列表
-            renderAttractions(allAttractions);
-
-            // 初始化笔记列表
-            console.log("Debug: notes data loaded", allNotes);
+            // 渲染笔记
             renderNotes(allNotes);
+            
+            // 渲染美食
+            renderFood(allFood);
 
-            // 初始化地图 (改用通过轮询等待SDK加载)
+            // 初始化地图
             waitForMap();
+            
+            // 初始化AI美食顾问
+            setupAIFoodConsultant();
 
-            // 确保所有跳转链接都正确添加
-            ensureAllLinks();
-
-            // 数据加载完成后立即设置搜索功能
+            // 设置搜索功能
             setupSearch();
-            // 加载美食数据
-            fetch('data/food.json')
-                .then(response => response.json())
-                .then(data => {
-                    allFood = data.food || [];
-                    renderFood(allFood);
-                    // 刷新地图标记，确保美食也能显示
-                    if (map) addAllMarkers();
-                    // 初始化AI美食顾问
-                    setupAIFoodConsultant();
-                })
-                .catch(error => console.error('Error loading food data:', error));
 
         } catch (error) {
-            console.error('加载数据失败:', error);
+            console.error('全局数据加载严重错误:', error);
+            alert('系统发生错误，请刷新页面重试');
         }
     }
 
