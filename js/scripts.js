@@ -3123,7 +3123,7 @@ document.addEventListener('DOMContentLoaded', function () {
             { name: "消愁 - 毛不易", src: "music/木头 - 消愁（Cover 毛不易）.mp3", season: "autumn" },
             { name: "花雨落 - 任然", src: "music/任然 - 花雨落.mp3", season: "spring" },
             { name: "指纹 - 杜宣达", src: "music/杜宣达 - 指纹.mp3", season: "autumn" },
-            { name: "冬眠 - 司南", src: "music/司南 - 冬眠.mp3", season: "winter" }
+            { name: "冬眠 - 司南", src: "music/%E5%8F%B8%E5%8D%97%20-%20%E5%86%AC%E7%9C%A0.mp3", season: "winter" }
         ];
 
         // 初始化动效系统
