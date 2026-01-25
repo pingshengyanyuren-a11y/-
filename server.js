@@ -3,10 +3,20 @@ const cors = require('cors');
 const fs = require('fs');
 const path = require('path');
 const sqlite3 = require('sqlite3').verbose();
-const OpenAI = require('openai');
+require('dotenv').config();
+const { GoogleGenerativeAI } = require('@google/generative-ai');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+
+// 初始化 Gemini
+const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+// 使用 Gemini 3.0 Flash (Preview) - 速度与智能的完美平衡
+const model = genAI.getGenerativeModel({ model: "gemini-3-flash-preview" });
+const jsonModel = genAI.getGenerativeModel({ 
+    model: "gemini-3-flash-preview",
+    generationConfig: { responseMimeType: "application/json" }
+});
 
 // 中间件
 app.use(cors());
@@ -504,20 +514,14 @@ ${availableAttractionsList}
 }
 规则：每天安排2-3个景点。`;
 
-        // 调用 LLM
-        const completion = await aiClient.chat.completions.create({
-            model: "Qwen/Qwen2.5-7B-Instruct",
-            messages: [
-                { role: "system", content: systemPrompt },
-                { role: "user", content: "请生成纯JSON行程。" }
-            ],
-            temperature: 0.7,
-            max_tokens: 1024, // 限制输出长度，加速生成
-        });
+        // 调用 LLM (Gemini)
+        const prompt = systemPrompt + "\n\n请生成纯JSON行程。";
+        const result = await jsonModel.generateContent(prompt);
 
         let aiPlan = {};
         try {
-            let raw = completion.choices[0].message.content.trim();
+            let raw = result.response.text().trim();
+            // Gemini 的 JSON 模式通常直接返回 JSON，但为了保险起见，还是处理一下 markdown 标记
             if (raw.startsWith('```json')) raw = raw.replace(/^```json\s*/, '').replace(/\s*```$/, '');
             else if (raw.startsWith('```')) raw = raw.replace(/^```\s*/, '').replace(/\s*```$/, '');
             aiPlan = JSON.parse(raw);
@@ -898,13 +902,7 @@ app.get('/api/v1/notes', (req, res) => {
     });
 });
 
-// 配置 SiliconFlow AI 客户端
-const aiClient = new OpenAI({
-    apiKey: process.env.SILICONFLOW_API_KEY || 'sk-syargqzdjykedkptlpphveknthosgtyltbnzewjzhmmxgsbl', // 优先从环境变量读取
-    baseURL: 'https://api.siliconflow.cn/v1' // 硅基流动 API 地址
-});
-
-// AI 美食问答 API
+// AI 美食问答 API (Gemini 版)
 app.post('/api/v1/ai/food-ask', async (req, res) => {
     try {
         const { question } = req.body;
@@ -913,22 +911,52 @@ app.post('/api/v1/ai/food-ask', async (req, res) => {
             return res.status(400).json({ code: 400, msg: '问题不能为空' });
         }
 
-        // 构造系统提示词，打造"南京美食老饕"人设
-        const systemPrompt = `你是一个地道的南京"老饕"（美食家），对南京的街头巷尾、苍蝇馆子、地道小吃如数家珍。
-你的语言风格应该是：热情、接地气、带有南京特色（偶尔可以说句"阿要辣油啊"）。
-请针对用户的问题推荐性价比高、味道正宗的美食。如果用户提到学生身份或低预算，重点推荐便宜好吃的。
-回答要简洁明了，直接给出店名、推荐理由和大致人均消费。`;
+        // 1. 读取本地美食数据，构建上下文
+        let foodContext = "";
+        try {
+            const foodData = JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'food.json'), 'utf-8'));
+            foodContext = foodData.food.map(f => `- ${f.name} (${f.price}, 评分${f.rating}): ${f.description}`).join('\n');
+        } catch (e) {
+            console.warn("读取美食数据失败，将使用通用知识");
+        }
 
-        const completion = await aiClient.chat.completions.create({
-            model: "Qwen/QwQ-32B", // 使用硅基流动提供的通义千问模型
-            messages: [
-                { role: "system", content: systemPrompt },
-                { role: "user", content: question }
-            ],
-            temperature: 0.7,
-        });
+        // 2. 构造系统提示词，打造"南京美食老饕"人设
+        // 适配项目：强调南京本地文化，增加季节性推荐逻辑
+        const currentMonth = new Date().getMonth() + 1;
+        const season = currentMonth >= 3 && currentMonth <= 5 ? '春季' :
+                      currentMonth >= 6 && currentMonth <= 8 ? '夏季' :
+                      currentMonth >= 9 && currentMonth <= 11 ? '秋季' : '冬季';
 
-        const answer = completion.choices[0].message.content;
+        const systemPrompt = `你是一个地道的南京"老饕"（美食家），也是“南京城市游攻略平台”的智能助手。
+你的任务是为用户推荐南京美食，风格要：热情、接地气、带有南京特色（偶尔可以说句"阿要辣油啊"）。
+
+**当前上下文信息：**
+1. 季节：${season}（请结合季节特点推荐，如春天野菜/梅花糕，夏天皮肚面/酸梅汤，秋天桂花鸭/大闸蟹，冬天鸭血粉丝汤/羊肉汤）。
+2. 平台收录的特色美食（优先推荐这些）：
+${foodContext}
+
+**回答规则：**
+1. 如果用户问的是平台收录的美食，请结合上下文信息详细介绍，并强调“这是我们平台精选的”。
+2. 推荐时要给出：店名/菜名、推荐理由、大致价格。
+3. 如果用户提到学生或低预算，重点推荐便宜好吃的（如鸭血粉丝汤、梅花糕）。
+4. 格式要求：使用HTML标签美化。用<strong>加粗重点</strong>，用<br>换行。
+
+**少样本示例（Few-Shot）：**
+用户：有什么好吃的面推荐吗？
+你：阿要辣油啊？南京人最爱吃面了！既然你问了，我必须强烈推荐**皮肚面**！🍜<br>
+这是我们南京的特色，皮肚金黄爽口，吸满了汤汁，一口咬下去简直了！<br>
+我们平台收录的皮肚面大概20-35元一碗，分量超足，像大杂烩一样，绝对管饱！适合喜欢重口味的朋友。<br>
+如果是夏天吃，再配瓶冰镇金陵啤酒，韶得不得了！✨
+
+用户：我想吃点甜的。
+你：吃甜的？那必须是**桂花糖芋苗**或者**梅花糕**啊！🍯<br>
+如果你在夫子庙附近，一定要尝尝梅花糕（5-8元/个），拿着吃很方便，热乎乎的豆沙馅儿甜而不腻。<br>
+或者坐下来喝碗桂花糖芋苗（10-15元），润滑爽口，满口都是桂花香，特别适合现在的${season}！`;
+
+        const prompt = `${systemPrompt}\n\n用户问题: ${question}`;
+        
+        const result = await model.generateContent(prompt);
+        const answer = result.response.text();
 
         res.json({
             code: 200,

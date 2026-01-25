@@ -244,13 +244,13 @@
     <!-- 热门景点TOP10 -->
     <section class="py-20 bg-white">
         <div class="container mx-auto px-4">
-            <h2 class="text-4xl md:text-5xl font-kai text-center mb-16 text-stone-blue relative">
+            <h2 class="text-3xl md:text-5xl font-kai text-center mb-10 md:mb-16 text-stone-blue relative">
                 <span class="inline-block relative">
                     热门景点TOP10
-                    <span class="absolute -bottom-3 left-1/2 transform -translate-x-1/2 w-32 h-1 bg-palace-red"></span>
+                    <span class="absolute -bottom-3 left-1/2 transform -translate-x-1/2 w-24 md:w-32 h-1 bg-palace-red"></span>
                 </span>
             </h2>
-            <div id="top10-container" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
+            <div id="top10-container" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 md:gap-6">
                 <!-- 热门景点 TOP10 将由 JavaScript 加载 -->
             </div>
         </div>
@@ -409,13 +409,13 @@
                                     class="w-full px-6 py-4 rounded-xl bg-gray-50/50 border border-gray-200 text-gray-700 text-lg placeholder-gray-400 focus:bg-white focus:border-stone-blue/30 focus:ring-4 focus:ring-stone-blue/10 outline-none transition-all resize-none shadow-inner"
                                     placeholder="试试问：&#13;&#10;“我是大学生，想在夫子庙附近找一家人均50元以内的地道南京菜，不要太辣...”"></textarea>
                                 <div class="absolute bottom-3 right-3 text-xs text-gray-300 pointer-events-none">
-                                    Qwen/QwQ-32B Supported</div>
+                                    Gemini 3.0 Flash Power</div>
                             </div>
                         </div>
                     </div>
 
                     <div class="flex justify-end items-center gap-4 border-b border-gray-100 pb-8 mb-8">
-                        <span class="text-xs text-gray-400 italic font-serif">DeepSeek/SiliconFlow 提供算力支持</span>
+                        <span class="text-xs text-gray-400 italic font-serif">Google Gemini 提供算力支持</span>
                         <button id="ask-ai-btn"
                             class="group relative px-8 py-3 bg-gradient-to-r from-stone-blue to-blue-700 text-white rounded-xl shadow-lg hover:shadow-blue-500/30 transition-all duration-300 font-bold overflow-hidden">
                             <span class="relative z-10 flex items-center gap-2">
@@ -476,7 +476,7 @@
                                 class="fa fa-cutlery absolute inset-0 flex items-center justify-center text-gray-300 text-xl"></i>
                         </div>
                         <p class="text-stone-blue font-kai text-lg animate-pulse">正在穿梭于南京的大街小巷...</p>
-                        <p class="text-xs text-gray-400 mt-2">Connecting to QwQ-32B...</p>
+                        <p class="text-xs text-gray-400 mt-2">Connecting to Gemini...</p>
                     </div>
                 </div>
             </div>
@@ -486,35 +486,35 @@
     <!-- 精彩笔记区 -->
     <section id="notes" class="py-20 bg-white">
         <div class="container mx-auto px-4">
-            <h2 class="text-4xl md:text-5xl font-kai text-center mb-16 text-stone-blue relative">
+            <h2 class="text-3xl md:text-5xl font-kai text-center mb-10 md:mb-16 text-stone-blue relative">
                 <span class="inline-block relative">
                     最近被南京游客翻烂的笔记
-                    <span class="absolute -bottom-3 left-1/2 transform -translate-x-1/2 w-40 h-1 bg-palace-red"></span>
+                    <span class="absolute -bottom-3 left-1/2 transform -translate-x-1/2 w-32 md:w-40 h-1 bg-palace-red"></span>
                 </span>
             </h2>
 
             <!-- 筛选和排序控件 -->
             <div
-                class="flex flex-col md:flex-row justify-between items-center mb-12 p-6 bg-gradient-to-r from-light-beige to-white rounded-2xl shadow-lg">
-                <div class="flex flex-wrap gap-3 mb-6 md:mb-0">
+                class="flex flex-col md:flex-row justify-between items-stretch md:items-center mb-8 md:12 p-4 md:p-6 bg-gradient-to-r from-light-beige to-white rounded-2xl shadow-lg gap-4">
+                <div class="flex flex-wrap gap-2 md:gap-3">
                     <button
-                        class="filter-btn px-6 py-3 bg-palace-red text-white rounded-full hover:bg-stone-blue transition-all duration-300 active shadow-lg hover:shadow-xl transform hover:-translate-y-1"
+                        class="filter-btn px-4 md:px-6 py-2 md:py-3 bg-palace-red text-white rounded-full hover:bg-stone-blue transition-all duration-300 active shadow-lg hover:shadow-xl transform hover:-translate-y-1 text-sm md:text-base"
                         data-filter="all">全部</button>
                     <button
-                        class="filter-btn px-6 py-3 bg-white text-daiwa-gray rounded-full hover:bg-palace-red hover:text-white transition-all duration-300 shadow-md hover:shadow-lg transform hover:-translate-y-1"
+                        class="filter-btn px-4 md:px-6 py-2 md:py-3 bg-white text-daiwa-gray rounded-full hover:bg-palace-red hover:text-white transition-all duration-300 shadow-md hover:shadow-lg transform hover:-translate-y-1 text-sm md:text-base"
                         data-filter="亲子攻略">亲子攻略</button>
                     <button
-                        class="filter-btn px-6 py-3 bg-white text-daiwa-gray rounded-full hover:bg-palace-red hover:text-white transition-all duration-300 shadow-md hover:shadow-lg transform hover:-translate-y-1"
+                        class="filter-btn px-4 md:px-6 py-2 md:py-3 bg-white text-daiwa-gray rounded-full hover:bg-palace-red hover:text-white transition-all duration-300 shadow-md hover:shadow-lg transform hover:-translate-y-1 text-sm md:text-base"
                         data-filter="避坑指南">避坑指南</button>
                     <button
-                        class="filter-btn px-6 py-3 bg-white text-daiwa-gray rounded-full hover:bg-palace-red hover:text-white transition-all duration-300 shadow-md hover:shadow-lg transform hover:-translate-y-1"
+                        class="filter-btn px-4 md:px-6 py-2 md:py-3 bg-white text-daiwa-gray rounded-full hover:bg-palace-red hover:text-white transition-all duration-300 shadow-md hover:shadow-lg transform hover:-translate-y-1 text-sm md:text-base"
                         data-filter="路线规划">路线规划</button>
                 </div>
 
-                <div class="flex items-center space-x-4 bg-white p-4 rounded-xl shadow-md">
-                    <span class="text-gray-700 font-medium">排序:</span>
+                <div class="flex items-center justify-between md:justify-end space-x-4 bg-white p-3 md:p-4 rounded-xl shadow-md">
+                    <span class="text-gray-700 font-medium text-sm md:text-base">排序:</span>
                     <select id="sort-notes"
-                        class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-palace-red transition-all shadow-sm">
+                        class="px-3 md:px-4 py-1.5 md:py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-palace-red transition-all shadow-sm text-sm md:text-base">
                         <option value="default">默认</option>
                         <option value="likes">按点赞数</option>
                         <option value="bookmarks">按收藏数</option>
@@ -544,13 +544,13 @@
             <!-- 自定义规划表单 -->
             <div class="bg-white rounded-xl shadow-lg p-6 md:p-8 mb-12">
                 <h3 class="text-2xl font-bold mb-6 text-center text-stone-blue">定制我的行程</h3>
-                <form id="custom-route-form" class="space-y-6">
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <form id="custom-route-form" class="space-y-4 md:space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
                         <!-- 出行天数 -->
                         <div>
-                            <label class="block text-gray-700 font-bold mb-2" for="days">出行天数</label>
+                            <label class="block text-gray-700 font-bold mb-2 text-sm md:text-base" for="days">出行天数</label>
                             <select id="days"
-                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-palace-red transition-all">
+                                class="w-full px-4 py-2 md:py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-palace-red transition-all text-sm md:text-base">
                                 <option value="1">1日游</option>
                                 <option value="2">2日游</option>
                                 <option value="3">3日游</option>
@@ -561,55 +561,55 @@
 
                         <!-- 预算范围 -->
                         <div>
-                            <label class="block text-gray-700 font-bold mb-2" for="budget">预算范围</label>
+                            <label class="block text-gray-700 font-bold mb-2 text-sm md:text-base" for="budget">预算范围</label>
                             <input type="number" id="budget" placeholder="请输入预算金额（元/人）" min="0"
-                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-palace-red transition-all">
-                            <p class="text-xs text-gray-500 mt-1">请输入您的预算金额，如：500</p>
+                                class="w-full px-4 py-2 md:py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-palace-red transition-all text-sm md:text-base">
+                            <p class="text-[10px] md:text-xs text-gray-500 mt-1">请输入您的预算金额，如：500</p>
                         </div>
                     </div>
 
                     <!-- 兴趣标签 -->
                     <div>
-                        <label class="block text-gray-700 font-bold mb-3">兴趣标签</label>
-                        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                        <label class="block text-gray-700 font-bold mb-3 text-sm md:text-base">兴趣标签</label>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 md:gap-3">
                             <label
-                                class="flex items-center p-3 bg-light-beige rounded-lg cursor-pointer hover:bg-palace-red/10 transition-colors">
-                                <input type="checkbox" class="mr-3 text-palace-red" value="history">
+                                class="flex items-center p-2 md:p-3 bg-light-beige rounded-lg cursor-pointer hover:bg-palace-red/10 transition-colors text-sm md:text-base">
+                                <input type="checkbox" class="mr-2 md:mr-3 text-palace-red" value="history">
                                 <span>历史人文</span>
                             </label>
                             <label
-                                class="flex items-center p-3 bg-light-beige rounded-lg cursor-pointer hover:bg-palace-red/10 transition-colors">
-                                <input type="checkbox" class="mr-3 text-palace-red" value="nature">
+                                class="flex items-center p-2 md:p-3 bg-light-beige rounded-lg cursor-pointer hover:bg-palace-red/10 transition-colors text-sm md:text-base">
+                                <input type="checkbox" class="mr-2 md:mr-3 text-palace-red" value="nature">
                                 <span>自然景观</span>
                             </label>
                             <label
-                                class="flex items-center p-3 bg-light-beige rounded-lg cursor-pointer hover:bg-palace-red/10 transition-colors">
-                                <input type="checkbox" class="mr-3 text-palace-red" value="city">
+                                class="flex items-center p-2 md:p-3 bg-light-beige rounded-lg cursor-pointer hover:bg-palace-red/10 transition-colors text-sm md:text-base">
+                                <input type="checkbox" class="mr-2 md:mr-3 text-palace-red" value="city">
                                 <span>城市休闲</span>
                             </label>
                             <label
-                                class="flex items-center p-3 bg-light-beige rounded-lg cursor-pointer hover:bg-palace-red/10 transition-colors">
-                                <input type="checkbox" class="mr-3 text-palace-red" value="food">
+                                class="flex items-center p-2 md:p-3 bg-light-beige rounded-lg cursor-pointer hover:bg-palace-red/10 transition-colors text-sm md:text-base">
+                                <input type="checkbox" class="mr-2 md:mr-3 text-palace-red" value="food">
                                 <span>美食街区</span>
                             </label>
                             <label
-                                class="flex items-center p-3 bg-light-beige rounded-lg cursor-pointer hover:bg-palace-red/10 transition-colors">
-                                <input type="checkbox" class="mr-3 text-palace-red" value="free">
+                                class="flex items-center p-2 md:p-3 bg-light-beige rounded-lg cursor-pointer hover:bg-palace-red/10 transition-colors text-sm md:text-base">
+                                <input type="checkbox" class="mr-2 md:mr-3 text-palace-red" value="free">
                                 <span>免费景点</span>
                             </label>
                             <label
-                                class="flex items-center p-3 bg-light-beige rounded-lg cursor-pointer hover:bg-palace-red/10 transition-colors">
-                                <input type="checkbox" class="mr-3 text-palace-red" value="student">
+                                class="flex items-center p-2 md:p-3 bg-light-beige rounded-lg cursor-pointer hover:bg-palace-red/10 transition-colors text-sm md:text-base">
+                                <input type="checkbox" class="mr-2 md:mr-3 text-palace-red" value="student">
                                 <span>学生优惠</span>
                             </label>
                             <label
-                                class="flex items-center p-3 bg-light-beige rounded-lg cursor-pointer hover:bg-palace-red/10 transition-colors">
-                                <input type="checkbox" class="mr-3 text-palace-red" value="family">
+                                class="flex items-center p-2 md:p-3 bg-light-beige rounded-lg cursor-pointer hover:bg-palace-red/10 transition-colors text-sm md:text-base">
+                                <input type="checkbox" class="mr-2 md:mr-3 text-palace-red" value="family">
                                 <span>亲子友好</span>
                             </label>
                             <label
-                                class="flex items-center p-3 bg-light-beige rounded-lg cursor-pointer hover:bg-palace-red/10 transition-colors">
-                                <input type="checkbox" class="mr-3 text-palace-red" value="photo">
+                                class="flex items-center p-2 md:p-3 bg-light-beige rounded-lg cursor-pointer hover:bg-palace-red/10 transition-colors text-sm md:text-base">
+                                <input type="checkbox" class="mr-2 md:mr-3 text-palace-red" value="photo">
                                 <span>拍照打卡</span>
                             </label>
                         </div>
@@ -617,20 +617,20 @@
 
                     <!-- 特殊需求 -->
                     <div>
-                        <label class="block text-gray-700 font-bold mb-2" for="special-needs">特殊需求</label>
+                        <label class="block text-gray-700 font-bold mb-2 text-sm md:text-base" for="special-needs">特殊需求</label>
                         <textarea id="special-needs"
-                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-palace-red transition-all"
-                            rows="3" placeholder="如：不爬山、需要无障碍设施、素食偏好等"></textarea>
+                            class="w-full px-4 py-2 md:py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-palace-red transition-all text-sm md:text-base"
+                            rows="2 md:3" placeholder="如：不爬山、需要无障碍设施、素食偏好等"></textarea>
                     </div>
 
                     <!-- 提交按钮 -->
-                    <div class="text-center">
+                    <div class="flex flex-col sm:flex-row justify-center gap-4">
                         <button type="submit"
-                            class="px-10 py-3 bg-palace-red text-white rounded-full hover:bg-stone-blue transition-all duration-300 font-bold mr-4 transform hover:scale-105 shadow-lg hover:shadow-xl">
+                            class="w-full sm:w-auto px-10 py-3 bg-palace-red text-white rounded-full hover:bg-stone-blue transition-all duration-300 font-bold transform hover:scale-105 shadow-lg hover:shadow-xl text-sm md:text-base">
                             生成我的行程 <i class="fa fa-magic ml-2"></i>
                         </button>
                         <button type="button" id="reset-form"
-                            class="px-10 py-3 bg-stone-blue text-white rounded-full hover:bg-palace-red transition-all duration-300 font-bold transform hover:scale-105 shadow-lg hover:shadow-xl">
+                            class="w-full sm:w-auto px-10 py-3 bg-stone-blue text-white rounded-full hover:bg-palace-red transition-all duration-300 font-bold transform hover:scale-105 shadow-lg hover:shadow-xl text-sm md:text-base">
                             重新开始 <i class="fa fa-refresh ml-2"></i>
                         </button>
                     </div>
