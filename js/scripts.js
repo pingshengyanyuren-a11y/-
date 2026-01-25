@@ -398,64 +398,150 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
-    // 在地图上定位指定景点
-    window.locateOnMap = function (attractionName, attractionId = null, type = 'attraction') {
-        if (!map) {
-            const mapContainer = document.getElementById('attractions-map');
-            if (mapContainer) {
-                initMap();
-                setTimeout(() => locateOnMap(attractionName, attractionId, type), 1000);
-                mapContainer.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                return;
-            } else {
-                alert('地图组件未加载，无法定位');
-                return;
+    // 全局变量：弹窗地图实例
+    let modalMap = null;
+    let modalMultiMarker = null;
+
+    // 初始化弹窗地图
+    function initModalMap() {
+        if (modalMap) return;
+
+        const container = document.getElementById('modal-map-container');
+        if (!container) return;
+
+        try {
+            const center = new TMap.LatLng(32.0603, 118.7969);
+            modalMap = new TMap.Map(container, {
+                center: center,
+                zoom: 16,
+                pitch: 45,
+                rotation: 0,
+                viewMode: '3D',
+                baseMap: {
+                    type: 'vector',
+                    features: ['base', 'building3d', 'point', 'label']
+                }
+            });
+            console.log('弹窗地图初始化成功');
+        } catch (error) {
+            console.error('弹窗地图初始化失败:', error);
+        }
+    }
+
+    // 打开地图弹窗并定位
+    function openMapModal(item) {
+        const modal = document.getElementById('global-map-modal');
+        const modalTitle = document.getElementById('map-modal-title');
+        const modalContent = modal.querySelector('div.bg-white');
+
+        if (!modal) return;
+
+        // 设置标题
+        if (modalTitle) modalTitle.textContent = item.name;
+
+        // 显示弹窗
+        modal.classList.remove('hidden');
+        // 强制重绘以触发动画
+        void modal.offsetWidth;
+        modal.classList.remove('opacity-0');
+        modalContent.classList.remove('scale-95');
+        modalContent.classList.add('scale-100');
+
+        // 禁止背景滚动
+        document.body.style.overflow = 'hidden';
+
+        // 确保地图初始化
+        if (!modalMap) {
+            initModalMap();
+        }
+
+        // 定位逻辑
+        if (modalMap && item) {
+            const lat = item.location ? item.location.lat : (item.latitude || 32.0603);
+            const lng = item.location ? item.location.lng : (item.longitude || 118.7969);
+            const targetPos = new TMap.LatLng(lat, lng);
+
+            // 清除旧标记
+            if (modalMultiMarker) {
+                modalMultiMarker.setMap(null);
             }
-        }
 
-        const mapElement = document.getElementById('attractions-map');
-        if (mapElement) {
-            mapElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
+            // 创建新标记
+            modalMultiMarker = new TMap.MultiMarker({
+                map: modalMap,
+                styles: {
+                    "target": new TMap.MarkerStyle({
+                        "width": 30, "height": 42, "anchor": { x: 15, y: 42 },
+                        "src": createMarkerIcon('#C41E3A') // 红色大图标
+                    })
+                },
+                geometries: [{
+                    "id": "target",
+                    "styleId": "target",
+                    "position": targetPos
+                }]
+            });
 
+            // 稍微延迟以确保容器尺寸正确后 resize，解决地图只显示部分的问题
+            setTimeout(() => {
+                modalMap.checkResize();
+                modalMap.easeTo({
+                    center: targetPos,
+                    zoom: 17,
+                    pitch: 60
+                }, { duration: 1000 });
+            }, 300);
+        }
+    }
+
+    // 关闭地图弹窗
+    function closeMapModal() {
+        const modal = document.getElementById('global-map-modal');
+        const modalContent = modal.querySelector('div.bg-white');
+        
+        if (!modal) return;
+
+        modal.classList.add('opacity-0');
+        modalContent.classList.remove('scale-100');
+        modalContent.classList.add('scale-95');
+
+        setTimeout(() => {
+            modal.classList.add('hidden');
+            document.body.style.overflow = ''; // 恢复滚动
+        }, 300);
+    }
+
+    // 绑定关闭事件
+    document.addEventListener('DOMContentLoaded', () => {
+        const closeBtn = document.getElementById('close-map-modal');
+        const modal = document.getElementById('global-map-modal');
+        
+        if (closeBtn) closeBtn.addEventListener('click', closeMapModal);
+        if (modal) {
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) closeMapModal();
+            });
+        }
+    });
+
+    // 在地图上定位指定景点 (重构：改为打开弹窗)
+    window.locateOnMap = function (attractionName, attractionId = null, type = 'attraction') {
         let item = null;
         if (type === 'food') {
-             // 模糊匹配美食
              item = allFood.find(f => f.name === attractionName || f.id === attractionId);
         } else {
              item = allAttractions.find(att => att.name === attractionName || att.id === attractionId);
         }
         
         if (!item) {
-             // 尝试跨类别查找
              item = allAttractions.find(att => att.name === attractionName) || allFood.find(f => f.name === attractionName);
         }
 
-        if (!item) return;
-
-        // 获取坐标 (优先使用预设坐标)
-        const lat = item.location ? item.location.lat : (item.latitude || 32.0603);
-        const lng = item.location ? item.location.lng : (item.longitude || 118.7969);
-        const targetPos = new TMap.LatLng(lat, lng);
-
-        // 使用 easeTo 实现 3D 飞行跳转
-        map.easeTo({
-            center: targetPos,
-            zoom: 17,
-            pitch: 60, // 俯仰角，增强 3D 感
-            rotation: 0
-        }, { duration: 1500 }); // 动画时长 1.5 秒
-
-        // 更新并显示信息窗口
-        if (infoWindow) {
-            infoWindow.setContent(`
-                <div style="padding: 10px;">
-                    <h4 style="margin:0;color:#3D5A80;font-weight:bold;">${item.name}</h4>
-                    <p style="margin:5px 0 0 0;font-size:12px;color:#666;">${item.address || item.description?.substring(0, 30) + '...' || ''}</p>
-                </div>
-            `);
-            infoWindow.setPosition(targetPos);
-            infoWindow.setVisible(true);
+        if (item) {
+            openMapModal(item);
+        } else {
+            console.error('未找到对应地点:', attractionName);
+            alert('抱歉，暂未找到该地点的定位信息');
         }
     }
 
