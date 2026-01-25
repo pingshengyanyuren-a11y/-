@@ -573,24 +573,40 @@ ${availableAttractionsList}
         const dailyItineraries = aiPlan.daily_itineraries.map(dayPlan => {
             // 确保ID是字符串
             const rawIds = (dayPlan.attraction_ids || []).map(String);
-            const sortedIds = optimizeDailyRoute(rawIds);
+            
+            // 安全检查：如果优化路径失败（例如ID不存在），则使用原始ID
+            let sortedIds = [];
+            try {
+                sortedIds = optimizeDailyRoute(rawIds);
+            } catch (e) {
+                console.warn('路径优化失败，使用原始顺序', e);
+                sortedIds = rawIds;
+            }
 
             const activities = [];
             sortedIds.forEach((id, idx) => {
+                // 使用弱类型比较，兼容字符串和数字ID
                 const attraction = allAttractions.find(a => a.id == id);
-                if (!attraction) return;
+                if (!attraction) {
+                    console.warn(`未找到景点ID: ${id}`);
+                    return;
+                }
+
+                // 安全获取位置信息，防止缺失
+                const lat = attraction.location ? attraction.location.lat : 32.0;
+                const lng = attraction.location ? attraction.location.lng : 118.7;
 
                 activities.push({
                     time: idx < sortedIds.length / 2 ? 'morning' : 'afternoon',
                     attraction: attraction,
-                    description: `智能推荐：游览${attraction.name}。${attraction.description.substring(0, 50)}...`,
-                    tips: [`建议游玩${Math.ceil(attraction.popularity / 20)}小时`, `门票: ${attraction.ticketPrice}`],
+                    description: `智能推荐：游览${attraction.name}。${attraction.description ? attraction.description.substring(0, 50) : ''}...`,
+                    tips: [`建议游玩${Math.ceil((attraction.popularity || 60) / 20)}小时`, `门票: ${attraction.ticketPrice || '未知'}`],
                     type: 'view',
-                    location: attraction.address,
+                    location: attraction.address || '南京市',
 
                     // 关键：返回坐标供前端画线
-                    lat: attraction.location.lat,
-                    lng: attraction.location.lng
+                    lat: lat,
+                    lng: lng
                 });
             });
 
