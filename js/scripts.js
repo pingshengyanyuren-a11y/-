@@ -1675,7 +1675,7 @@ document.addEventListener('DOMContentLoaded', function () {
         try {
             // 调用后端AI路线规划API，使用Node.js服务器地址
             // 添加随机参数确保每次请求都能获得新的行程结果
-            const apiUrl = 'http://localhost:3000/api/v1/agent/trip-planning?timestamp=' + Date.now();
+            const apiUrl = '/api/v1/agent/trip-planning?timestamp=' + Date.now();
             console.log('调用API:', apiUrl);
             console.log('请求参数:', { days, budget, interests, specialNeeds });
 
@@ -3123,7 +3123,7 @@ document.addEventListener('DOMContentLoaded', function () {
             { name: "消愁 - 毛不易", src: "music/木头 - 消愁（Cover 毛不易）.mp3", season: "autumn" },
             { name: "花雨落 - 任然", src: "music/任然 - 花雨落.mp3", season: "spring" },
             { name: "指纹 - 杜宣达", src: "music/杜宣达 - 指纹.mp3", season: "autumn" },
-            { name: "冬眠 - 司南", src: "music/%E5%8F%B8%E5%8D%97%20-%20%E5%86%AC%E7%9C%A0.mp3", season: "winter" }
+            { name: "冬眠 - 司南", src: "music/dongmian.mp3", season: "winter" }
         ];
 
         // 初始化动效系统
@@ -3219,33 +3219,33 @@ document.addEventListener('DOMContentLoaded', function () {
                 bgMusic.currentTime = parseFloat(savedTime);
             }
 
-            // 如果之前正在播放，同步视觉状态并尝试恢复
-            if (wasPlaying) {
-                // 立即显示旋转动画，保持视觉连续性
+            // 页面加载时自动播放《青花瓷》
+            // 尝试自动播放
+            bgMusic.play().then(() => {
+                isMusicPlaying = true;
                 musicDisc.classList.add('playing');
                 playPauseBtn.innerHTML = '<i class="fa fa-pause"></i>';
+                localStorage.setItem('music_playing', 'true');
+                console.log('页面加载成功，自动播放《青花瓷》');
+            }).catch(() => {
+                // 自动播放受限（浏览器限制），等待用户首次交互后自动播放
+                console.log('自动播放受限，将等待用户首次交互后播放...');
+                musicDisc.classList.add('waiting-to-play');
+                playPauseBtn.innerHTML = '<i class="fa fa-play"></i>';
                 
-                // 尝试自动播放
-                bgMusic.play().then(() => {
-                    isMusicPlaying = true;
-                }).catch(() => {
-                    // 自动播放失败（通常因浏览器限制），添加全页面监听器
-                    console.log('自动播放受限，等待用户交互后恢复...');
-                    musicDisc.classList.add('waiting-to-play');
-                    playPauseBtn.innerHTML = '<i class="fa fa-play"></i>';
-                    
-                    // 创建一个一次性的全页面点击监听器
-                    const resumeHandler = () => {
-                        if (wasPlaying && !isMusicPlaying) {
-                            playMusic();
-                        }
-                        document.removeEventListener('click', resumeHandler);
-                        document.removeEventListener('touchstart', resumeHandler);
-                    };
-                    document.addEventListener('click', resumeHandler);
-                    document.addEventListener('touchstart', resumeHandler);
-                });
-            }
+                const resumeHandler = () => {
+                    if (!isMusicPlaying) {
+                        playMusic();
+                        console.log('用户首次交互，自动播放《青花瓷》');
+                    }
+                    document.removeEventListener('click', resumeHandler);
+                    document.removeEventListener('touchstart', resumeHandler);
+                    document.removeEventListener('keydown', resumeHandler);
+                };
+                document.addEventListener('click', resumeHandler);
+                document.addEventListener('touchstart', resumeHandler);
+                document.addEventListener('keydown', resumeHandler);
+            });
         };
 
         // 如果元数据已加载，直接执行；否则等待
@@ -3448,7 +3448,7 @@ document.addEventListener('DOMContentLoaded', function () {
             const loadingId = appendMessage('ai', '正在思考中...<i class="fa fa-spinner fa-spin ml-1"></i>');
 
             try {
-                const response = await fetch('http://localhost:3000/api/v1/agent/food-intent', {
+                const response = await fetch('/api/v1/agent/food-intent', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ message: text, current_location: { lat: 32.06, lng: 118.79 } })

@@ -5,18 +5,25 @@ const path = require('path');
 const sqlite3 = require('sqlite3').verbose();
 require('dotenv').config();
 const { GoogleGenerativeAI } = require('@google/generative-ai');
+const OpenAI = require('openai');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// 初始化 Gemini
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-// 使用 Gemini 3.0 Flash (Preview) - 速度与智能的完美平衡
-const model = genAI.getGenerativeModel({ model: "gemini-3-flash-preview" });
-const jsonModel = genAI.getGenerativeModel({ 
+// 初始化 AI 客户端
+// 1. SiliconFlow (OpenAI 兼容) - 推荐在阿里云等国内环境使用
+const siliconCloud = process.env.SILICONFLOW_API_KEY ? new OpenAI({
+    apiKey: process.env.SILICONFLOW_API_KEY,
+    baseURL: 'https://api.siliconflow.cn/v1'
+}) : null;
+
+// 2. Gemini - 备选，国外环境使用
+const genAI = process.env.GEMINI_API_KEY ? new GoogleGenerativeAI(process.env.GEMINI_API_KEY) : null;
+const model = genAI ? genAI.getGenerativeModel({ model: "gemini-3-flash-preview" }) : null;
+const jsonModel = genAI ? genAI.getGenerativeModel({ 
     model: "gemini-3-flash-preview",
     generationConfig: { responseMimeType: "application/json" }
-});
+}) : null;
 
 // 中间件
 app.use(cors());
@@ -395,16 +402,27 @@ app.post('/api/v1/agent/food-intent', async (req, res) => {
   "reply_text": "收到！马上为您寻找最近的鸭血粉丝汤店。"
 }`;
 
-        const result = await jsonModel.generateContent(systemPrompt);
         let intent = {};
-        try {
+        if (siliconCloud) {
+            // 使用 SiliconFlow
+            const response = await siliconCloud.chat.completions.create({
+                model: "Qwen/Qwen2.5-7B-Instruct",
+                messages: [
+                    { role: "system", content: systemPrompt },
+                    { role: "user", content: message }
+                ],
+                response_format: { type: "json_object" }
+            });
+            intent = JSON.parse(response.choices[0].message.content);
+        } else if (jsonModel) {
+            // 使用 Gemini
+            const result = await jsonModel.generateContent(systemPrompt);
             let raw = result.response.text().trim();
             if (raw.startsWith('```json')) raw = raw.replace(/^```json\s*/, '').replace(/\s*```$/, '');
             else if (raw.startsWith('```')) raw = raw.replace(/^```\s*/, '').replace(/\s*```$/, '');
             intent = JSON.parse(raw);
-        } catch (e) {
-            console.error('Intent Parse Error:', e);
-            intent = { keyword: message, region: "南京", reply_text: "正在为您搜索..." };
+        } else {
+            throw new Error('No AI service configured');
         }
 
         res.json({ success: true, data: intent });
@@ -504,21 +522,30 @@ ${availableAttractionsList}
 2. **餐饮推荐必须具体到店名**（例如推荐“奇芳阁”而不是“小吃”），并符合用户的美食偏好（如辣/不辣/清真）。
 3. 行程顺序应符合地理逻辑和时间逻辑（如：夫子庙适合晚上，晨练适合公园）。`;
 
-        // 调用 LLM (Gemini)
+        // 调用 LLM
         const prompt = systemPrompt + "\n\n请生成纯JSON行程。";
-        const result = await jsonModel.generateContent(prompt);
-
         let aiPlan = {};
-        try {
+        
+        if (siliconCloud) {
+            // 使用 SiliconFlow
+            const response = await siliconCloud.chat.completions.create({
+                model: "Qwen/Qwen2.5-7B-Instruct",
+                messages: [
+                    { role: "system", content: systemPrompt },
+                    { role: "user", content: "请生成纯JSON行程。" }
+                ],
+                response_format: { type: "json_object" }
+            });
+            aiPlan = JSON.parse(response.choices[0].message.content);
+        } else if (jsonModel) {
+            // 使用 Gemini
+            const result = await jsonModel.generateContent(prompt);
             let raw = result.response.text().trim();
-            // Gemini 的 JSON 模式通常直接返回 JSON，但为了保险起见，还是处理一下 markdown 标记
             if (raw.startsWith('```json')) raw = raw.replace(/^```json\s*/, '').replace(/\s*```$/, '');
             else if (raw.startsWith('```')) raw = raw.replace(/^```\s*/, '').replace(/\s*```$/, '');
             aiPlan = JSON.parse(raw);
-        } catch (e) {
-            console.error('AI JSON解析失败:', e);
-            // 简单的回退：如果AI失败，使用旧的随机逻辑的一部分或者直接报错
-            throw new Error('AI生成格式错误，请重试');
+        } else {
+            throw new Error('No AI service configured');
         }
 
         // 4. 算法优化：贪心路径排序
@@ -964,8 +991,25 @@ ${foodContext}
 
         const prompt = `${systemPrompt}\n\n用户问题: ${question}`;
         
-        const result = await model.generateContent(prompt);
-        const answer = result.response.text();
+        let answer = "";
+        if (siliconCloud) {
+            // 使用 SiliconFlow
+            const response = await siliconCloud.chat.completions.create({
+                model: "Qwen/Qwen2.5-7B-Instruct",
+                messages: [
+                    { role: "system", content: systemPrompt },
+                    { role: "user", content: question }
+                ],
+                temperature: 0.7
+            });
+            answer = response.choices[0].message.content;
+        } else if (model) {
+            // 使用 Gemini
+            const result = await model.generateContent(prompt);
+            answer = result.response.text();
+        } else {
+            throw new Error('No AI service configured');
+        }
 
         res.json({
             code: 200,
