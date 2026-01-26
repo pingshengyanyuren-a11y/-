@@ -26,6 +26,24 @@ Thumbs.db
 dist/
 build/
 
+# 压缩包和打包文件
+*.zip
+*.rar
+*.7z
+*.tar.gz
+
+# 节点依赖（针对所有子目录）
+**/node_modules/
+
+# 数据库文件（如果是 SQLite）
+*.db
+*.sqlite
+
+# 测试脚本
+scripts/check_remote.py
+scripts/update_remote_env.py
+scripts/test_ai_remote.py
+
 # 环境变量文件
 .env
 .env.local

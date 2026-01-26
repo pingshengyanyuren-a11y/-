@@ -405,15 +405,29 @@ app.post('/api/v1/agent/food-intent', async (req, res) => {
         let intent = {};
         if (siliconCloud) {
             // 使用 SiliconFlow
-            const response = await siliconCloud.chat.completions.create({
-                model: "deepseek-ai/DeepSeek-V3",
-                messages: [
-                    { role: "system", content: systemPrompt },
-                    { role: "user", content: message }
-                ],
-                response_format: { type: "json_object" }
-            });
-            intent = JSON.parse(response.choices[0].message.content);
+            try {
+                const response = await siliconCloud.chat.completions.create({
+                    model: "deepseek-ai/DeepSeek-V3",
+                    messages: [
+                        { role: "system", content: systemPrompt },
+                        { role: "user", content: message }
+                    ],
+                    response_format: { type: "json_object" }
+                });
+                intent = JSON.parse(response.choices[0].message.content);
+            } catch (sfError) {
+                console.error('SiliconFlow API Error (Food Intent):', sfError);
+                if (jsonModel) {
+                    console.log('Falling back to Gemini...');
+                    const result = await jsonModel.generateContent(systemPrompt);
+                    let raw = result.response.text().trim();
+                    if (raw.startsWith('```json')) raw = raw.replace(/^```json\s*/, '').replace(/\s*```$/, '');
+                    else if (raw.startsWith('```')) raw = raw.replace(/^```\s*/, '').replace(/\s*```$/, '');
+                    intent = JSON.parse(raw);
+                } else {
+                    throw sfError;
+                }
+            }
         } else if (jsonModel) {
             // 使用 Gemini
             const result = await jsonModel.generateContent(systemPrompt);
@@ -422,7 +436,10 @@ app.post('/api/v1/agent/food-intent', async (req, res) => {
             else if (raw.startsWith('```')) raw = raw.replace(/^```\s*/, '').replace(/\s*```$/, '');
             intent = JSON.parse(raw);
         } else {
-            throw new Error('No AI service configured');
+            return res.status(500).json({ 
+                success: false, 
+                error: 'AI服务未配置：请在服务器.env文件中配置 SILICONFLOW_API_KEY' 
+            });
         }
 
         res.json({ success: true, data: intent });
@@ -528,15 +545,29 @@ ${availableAttractionsList}
         
         if (siliconCloud) {
             // 使用 SiliconFlow
-            const response = await siliconCloud.chat.completions.create({
-                model: "deepseek-ai/DeepSeek-V3",
-                messages: [
-                    { role: "system", content: systemPrompt },
-                    { role: "user", content: "请生成纯JSON行程。" }
-                ],
-                response_format: { type: "json_object" }
-            });
-            aiPlan = JSON.parse(response.choices[0].message.content);
+            try {
+                const response = await siliconCloud.chat.completions.create({
+                    model: "deepseek-ai/DeepSeek-V3",
+                    messages: [
+                        { role: "system", content: systemPrompt },
+                        { role: "user", content: prompt }
+                    ],
+                    response_format: { type: "json_object" }
+                });
+                aiPlan = JSON.parse(response.choices[0].message.content);
+            } catch (sfError) {
+                console.error('SiliconFlow API Error (Trip Planning):', sfError);
+                if (jsonModel) {
+                    console.log('Falling back to Gemini...');
+                    const result = await jsonModel.generateContent(prompt);
+                    let raw = result.response.text().trim();
+                    if (raw.startsWith('```json')) raw = raw.replace(/^```json\s*/, '').replace(/\s*```$/, '');
+                    else if (raw.startsWith('```')) raw = raw.replace(/^```\s*/, '').replace(/\s*```$/, '');
+                    aiPlan = JSON.parse(raw);
+                } else {
+                    throw sfError;
+                }
+            }
         } else if (jsonModel) {
             // 使用 Gemini
             const result = await jsonModel.generateContent(prompt);
@@ -545,7 +576,10 @@ ${availableAttractionsList}
             else if (raw.startsWith('```')) raw = raw.replace(/^```\s*/, '').replace(/\s*```$/, '');
             aiPlan = JSON.parse(raw);
         } else {
-            throw new Error('No AI service configured');
+            return res.status(500).json({ 
+                code: 500, 
+                msg: 'AI服务未配置：请在服务器.env文件中配置 SILICONFLOW_API_KEY' 
+            });
         }
 
         // 4. 算法优化：贪心路径排序
@@ -994,21 +1028,35 @@ ${foodContext}
         let answer = "";
         if (siliconCloud) {
             // 使用 SiliconFlow
-            const response = await siliconCloud.chat.completions.create({
-                model: "deepseek-ai/DeepSeek-V3",
-                messages: [
-                    { role: "system", content: systemPrompt },
-                    { role: "user", content: question }
-                ],
-                temperature: 0.7
-            });
-            answer = response.choices[0].message.content;
+            try {
+                const response = await siliconCloud.chat.completions.create({
+                    model: "deepseek-ai/DeepSeek-V3",
+                    messages: [
+                        { role: "system", content: systemPrompt },
+                        { role: "user", content: question }
+                    ],
+                    temperature: 0.7
+                });
+                answer = response.choices[0].message.content;
+            } catch (sfError) {
+                console.error('SiliconFlow API Error:', sfError);
+                if (model) {
+                    console.log('Falling back to Gemini...');
+                    const result = await model.generateContent(prompt);
+                    answer = result.response.text();
+                } else {
+                    throw sfError;
+                }
+            }
         } else if (model) {
             // 使用 Gemini
             const result = await model.generateContent(prompt);
             answer = result.response.text();
         } else {
-            throw new Error('No AI service configured');
+            return res.status(500).json({ 
+                code: 500, 
+                msg: 'AI服务未配置：请在服务器.env文件中配置 SILICONFLOW_API_KEY' 
+            });
         }
 
         res.json({

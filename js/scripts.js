@@ -508,35 +508,38 @@ document.addEventListener('DOMContentLoaded', function () {
     // 加载所有景点数据
     async function loadAllData() {
         try {
-            // 加载景点数据
+            // 1. 加载景点数据 (本地文件，最稳定)
             const attractionsResponse = await fetch('./data/attractions.json');
             const attractionsData = await attractionsResponse.json();
             allAttractions = attractionsData.attractions;
-
-            // 加载笔记数据 (从SQLite数据库API)
-            const notesResponse = await fetch('/api/v1/notes');
-            const notesResult = await notesResponse.json();
-            if (notesResult.code === 200) {
-                allNotes = notesResult.data.notes;
-            } else {
-                console.error('加载笔记失败:', notesResult.msg);
+            
+            // 2. 加载笔记数据 (API，可能受数据库连接影响)
+            try {
+                const notesResponse = await fetch('/api/v1/notes');
+                const notesResult = await notesResponse.json();
+                if (notesResult.code === 200) {
+                    allNotes = notesResult.data.notes;
+                } else {
+                    console.error('加载笔记失败:', notesResult.msg);
+                    allNotes = [];
+                }
+            } catch (err) {
+                console.error('笔记API访问失败:', err);
                 allNotes = [];
             }
 
-            // 加载收藏数据 (已迁移到统一Collections API)
+            // 3. 加载收藏数据 (API)
             try {
-                // 目前首页只关心景点类型的收藏，用于初始渲染爱心图标
                 const favoritesResponse = await fetch('/api/v1/collections?type=attraction');
                 const favoritesResult = await favoritesResponse.json();
                 if (favoritesResult.code === 200) {
-                    // allFavorites 存储的是 attraction_id 列表，以便快速查找
                     allFavorites = favoritesResult.data.map(item => item.target_id);
                 } else {
                     console.error('加载收藏失败:', favoritesResult.msg);
                     allFavorites = [];
                 }
-            } catch (error) {
-                console.error('加载收藏出错:', error);
+            } catch (err) {
+                console.error('收藏API访问失败:', err);
                 allFavorites = [];
             }
 
@@ -553,13 +556,10 @@ document.addEventListener('DOMContentLoaded', function () {
             console.log("Debug: notes data loaded", allNotes);
             renderNotes(allNotes);
 
-            // 初始化地图 (改用通过轮询等待SDK加载)
-            waitForMap();
-
             // 确保所有跳转链接都正确添加
             ensureAllLinks();
 
-            // 数据加载完成后立即设置搜索功能
+            // 初始化数据加载完成后立即设置搜索功能
             setupSearch();
             // 加载美食数据
             fetch('data/food.json')
@@ -576,6 +576,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
         } catch (error) {
             console.error('加载数据失败:', error);
+        } finally {
+            // 无论数据加载成功还是失败，都尝试初始化地图，避免地图被阻塞
+            waitForMap();
         }
     }
 
