@@ -406,7 +406,7 @@ app.post('/api/v1/agent/food-intent', async (req, res) => {
         if (siliconCloud) {
             // 使用 SiliconFlow
             const response = await siliconCloud.chat.completions.create({
-                model: "Qwen/Qwen2.5-7B-Instruct",
+                model: "deepseek-ai/DeepSeek-V3",
                 messages: [
                     { role: "system", content: systemPrompt },
                     { role: "user", content: message }
@@ -529,7 +529,7 @@ ${availableAttractionsList}
         if (siliconCloud) {
             // 使用 SiliconFlow
             const response = await siliconCloud.chat.completions.create({
-                model: "Qwen/Qwen2.5-7B-Instruct",
+                model: "deepseek-ai/DeepSeek-V3",
                 messages: [
                     { role: "system", content: systemPrompt },
                     { role: "user", content: "请生成纯JSON行程。" }
@@ -995,7 +995,7 @@ ${foodContext}
         if (siliconCloud) {
             // 使用 SiliconFlow
             const response = await siliconCloud.chat.completions.create({
-                model: "Qwen/Qwen2.5-7B-Instruct",
+                model: "deepseek-ai/DeepSeek-V3",
                 messages: [
                     { role: "system", content: systemPrompt },
                     { role: "user", content: question }

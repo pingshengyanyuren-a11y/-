@@ -506,7 +506,7 @@ ${availableAttractionsList}
 
         // 调用 LLM
         const completion = await aiClient.chat.completions.create({
-            model: "Qwen/Qwen2.5-7B-Instruct",
+            model: "deepseek-ai/DeepSeek-V3",
             messages: [
                 { role: "system", content: systemPrompt },
                 { role: "user", content: "请生成纯JSON行程。" }
@@ -920,7 +920,7 @@ app.post('/api/v1/ai/food-ask', async (req, res) => {
 回答要简洁明了，直接给出店名、推荐理由和大致人均消费。`;
 
         const completion = await aiClient.chat.completions.create({
-            model: "Qwen/QwQ-32B", // 使用硅基流动提供的通义千问模型
+            model: "deepseek-ai/DeepSeek-V3", // 使用硅基流动提供的 DeepSeek-V3 模型
             messages: [
                 { role: "system", content: systemPrompt },
                 { role: "user", content: question }
